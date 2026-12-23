@@ -1,1 +1,364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Central de Transmissões - R7 Esportes</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #0b0b0b;
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+        }
+        .header-container {
+            width: 100%;
+            background-color: #000;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 4px solid #137d00;
+        }
+        .header-container h1 {
+            margin: 0;
+            font-size: 1.6rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .last-update {
+            margin-top: 6px;
+            font-size: 0.8rem;
+            color: #888;
+        }
+        .main-wrapper {
+            max-width: 1280px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: flex;
+            gap: 30px;
+        }
+        .championship-sidebar {
+            width: 280px;
+            flex-shrink: 0;
+            background: #141414;
+            border: 1px solid #222;
+            border-radius: 8px;
+            padding: 15px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+        .sidebar-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            color: #888;
+            margin: 0 0 12px 10px;
+            letter-spacing: 0.5px;
+        }
+        .menu-item {
+            display: block;
+            width: 100%;
+            background: transparent;
+            color: #ccc;
+            border: none;
+            text-align: left;
+            padding: 12px 15px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 4px;
+        }
+        .menu-item:hover { background-color: rgba(19, 125, 0, 0.12); color: #fff; }
+        .menu-item.active { background-color: #137d00; color: #fff; }
 
+        .content-area { flex-grow: 1; min-width: 0; }
+        .page-title {
+            color: #137d00;
+            font-size: 1.8rem;
+            margin: 0 0 16px 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid #137d00;
+            padding-bottom: 10px;
+        }
+
+        .filters-bar {
+            background: #141414;
+            border: 1px solid #222;
+            border-radius: 6px;
+            padding: 14px 16px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+        .filters-bar input,
+        .filters-bar select {
+            background: #0b0b0b;
+            color: #fff;
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 8px 12px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+        .filters-bar input:focus,
+        .filters-bar select:focus { border-color: #137d00; }
+        .filters-bar input[type="text"] { flex: 1; min-width: 180px; }
+
+        .match-card {
+            background: #141414;
+            border: 1px solid #222;
+            border-left: 5px solid #137d00;
+            border-radius: 6px;
+            margin-bottom: 18px;
+            padding: 18px 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+        .match-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .match-title { font-size: 1.2rem; font-weight: 700; color: #fff; }
+        .status-badge {
+            background: rgba(19, 125, 0, 0.2);
+            border: 1px solid #137d00;
+            color: #4af626;
+            font-size: 0.78rem;
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 20px;
+            text-transform: uppercase;
+        }
+        .match-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 8px 16px;
+            font-size: 0.9rem;
+            color: #ccc;
+            margin-bottom: 14px;
+        }
+        .meta-link { color: #4af626; text-decoration: none; }
+        .meta-link:hover { text-decoration: underline; }
+        .code-box-wrapper {
+            background: #000;
+            border: 1px solid #262626;
+            border-radius: 4px;
+            padding: 12px;
+            margin-bottom: 12px;
+            max-height: 180px;
+            overflow: auto;
+        }
+        pre { margin: 0; }
+        code {
+            font-family: Consolas, Monaco, monospace;
+            color: #4af626;
+            font-size: 0.82rem;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .copy-btn {
+            background-color: #137d00;
+            color: #fff;
+            border: none;
+            padding: 8px 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .copy-btn:hover { background-color: #0f6600; }
+        .copy-btn.copied { background-color: #fff; color: #000; }
+
+        .empty-msg { color: #888; padding: 20px 0; }
+        @media (max-width: 820px) {
+            .main-wrapper { flex-direction: column; }
+            .championship-sidebar { width: 100%; position: static; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header-container">
+        <h1>Central de Transmissões</h1>
+        <div id="lastUpdate" class="last-update">Carregando dados...</div>
+    </header>
+
+    <div class="main-wrapper">
+        <aside class="championship-sidebar">
+            <div class="sidebar-title">Campeonatos</div>
+            <div id="menuCampeonatos"></div>
+        </aside>
+
+        <main class="content-area">
+            <h1 id="tituloCampeonato" class="page-title">Carregando...</h1>
+
+            <div class="filters-bar">
+                <input type="text" id="filtroBusca" placeholder="Buscar por time ou endpoint...">
+                <select id="filtroStatus">
+                    <option value="">Todos os status</option>
+                </select>
+                <input type="date" id="filtroData">
+            </div>
+
+            <div id="listaJogos"></div>
+        </main>
+    </div>
+
+    <script>
+        let dadosGlobais = { campeonatos: {}, status_list: [] };
+        let campeonatoAtivo = null;
+
+        function escaparHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        async function carregarDados() {
+            try {
+                // Cache-busting para sempre puxar a última versão salva pelo Streamlit
+                const resp = await fetch(`./estrutura_transmissoes.json?t=${Date.now()}`);
+                if (!resp.ok) throw new Error('Falha ao carregar JSON');
+                dadosGlobais = await resp.json();
+
+                document.getElementById('lastUpdate').innerText =
+                    dadosGlobais.atualizado_em
+                        ? `Última atualização: ${dadosGlobais.atualizado_em}`
+                        : 'Dados sincronizados via GitHub';
+
+                popularFiltroStatus();
+                renderizarMenu();
+            } catch (err) {
+                document.getElementById('lastUpdate').innerText = 'Erro ao carregar estrutura_transmissoes.json';
+                document.getElementById('listaJogos').innerHTML =
+                    '<p class="empty-msg">Não foi possível ler o arquivo de dados. Verifique se ele está no mesmo repositório.</p>';
+            }
+        }
+
+        function popularFiltroStatus() {
+            const select = document.getElementById('filtroStatus');
+            const lista = dadosGlobais.status_list || [];
+            select.innerHTML = '<option value="">Todos os status</option>';
+            lista.forEach(st => {
+                const opt = document.createElement('option');
+                opt.value = st;
+                opt.textContent = st;
+                select.appendChild(opt);
+            });
+        }
+
+        function renderizarMenu() {
+            const menu = document.getElementById('menuCampeonatos');
+            menu.innerHTML = '';
+            const chaves = Object.keys(dadosGlobais.campeonatos || {});
+
+            if (chaves.length === 0) {
+                document.getElementById('tituloCampeonato').innerText = 'Nenhum campeonato';
+                document.getElementById('listaJogos').innerHTML = '<p class="empty-msg">Nenhum campeonato cadastrado.</p>';
+                return;
+            }
+
+            if (!campeonatoAtivo || !chaves.includes(campeonatoAtivo)) {
+                campeonatoAtivo = chaves[chaves.length - 1];
+            }
+
+            chaves.forEach(nome => {
+                const btn = document.createElement('button');
+                btn.className = 'menu-item' + (nome === campeonatoAtivo ? ' active' : '');
+                btn.textContent = nome;
+                btn.onclick = () => {
+                    campeonatoAtivo = nome;
+                    renderizarMenu();
+                };
+                menu.appendChild(btn);
+            });
+
+            renderizarJogos();
+        }
+
+        function renderizarJogos() {
+            document.getElementById('tituloCampeonato').innerText = campeonatoAtivo || '';
+            const container = document.getElementById('listaJogos');
+            const jogos = (dadosGlobais.campeonatos && dadosGlobais.campeonatos[campeonatoAtivo]) || [];
+
+            const busca = document.getElementById('filtroBusca').value.toLowerCase().trim();
+            const status = document.getElementById('filtroStatus').value;
+            const dataFiltro = document.getElementById('filtroData').value;
+
+            const filtrados = jogos.filter(j => {
+                const texto = `${j.confronto || ''} ${j.endpoint || ''}`.toLowerCase();
+                if (busca && !texto.includes(busca)) return false;
+                if (status && j.status !== status) return false;
+                if (dataFiltro && j.data !== dataFiltro) return false;
+                return true;
+            });
+
+            if (filtrados.length === 0) {
+                container.innerHTML = '<p class="empty-msg">Nenhum jogo encontrado com os filtros atuais.</p>';
+                return;
+            }
+
+            container.innerHTML = filtrados.map(j => {
+                const linkPlayer = j.url_player
+                    ? `<a href="${escaparHtml(j.url_player)}" target="_blank" class="meta-link">Abrir Player</a>`
+                    : '-';
+                const linkPagina = j.pagina
+                    ? `<a href="${escaparHtml(j.pagina)}" target="_blank" class="meta-link">Abrir Página</a>`
+                    : '-';
+
+                const blocoEmbed = j.embed
+                    ? `<div class="code-box-wrapper"><pre><code>${escaparHtml(j.embed)}</code></pre></div>
+                       <button class="copy-btn" data-code="${escaparHtml(j.embed)}" onclick="copiarTexto(this)">Copiar Embed</button>`
+                    : '';
+
+                return `
+                    <div class="match-card">
+                        <div class="match-header">
+                            <span class="match-title">${escaparHtml(j.confronto)}</span>
+                            <span class="status-badge">${escaparHtml(j.status)}</span>
+                        </div>
+                        <div class="match-meta">
+                            <div><strong>Data:</strong> ${escaparHtml(j.data_br || j.data || '-')}</div>
+                            <div><strong>Pré-Jogo:</strong> ${escaparHtml(j.horario_pre_jogo || '-')}</div>
+                            <div><strong>Jogo:</strong> ${escaparHtml(j.horario_jogo || '-')}</div>
+                            <div><strong>Endpoint:</strong> ${escaparHtml(j.endpoint || '-')}</div>
+                            <div><strong>Player:</strong> ${linkPlayer}</div>
+                            <div><strong>Página:</strong> ${linkPagina}</div>
+                        </div>
+                        ${blocoEmbed}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function copiarTexto(btn) {
+            const codigo = btn.getAttribute('data-code');
+            navigator.clipboard.writeText(codigo).then(() => {
+                const original = btn.innerText;
+                btn.innerText = 'Copiado!';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.innerText = original;
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        document.getElementById('filtroBusca').addEventListener('input', renderizarJogos);
+        document.getElementById('filtroStatus').addEventListener('change', renderizarJogos);
+        document.getElementById('filtroData').addEventListener('change', renderizarJogos);
+
+        carregarDados();
+    </script>
+</body>
+</html>
