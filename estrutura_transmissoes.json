@@ -1,1 +1,7 @@
-
+{
+  "atualizado_em": "",
+  "campeonatos": {},
+  "endpoints": {},
+  "status_list": ["Próximo Jogo", "Ao Vivo", "Pré-Jogo", "Partida Realizada", "Adiado"],
+  "historico": []
+}
