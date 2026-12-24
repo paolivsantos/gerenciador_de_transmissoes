@@ -1,8 +1,6 @@
 import base64
 from datetime import date, datetime, time
-import html
 import json
-import re
 import urllib.error
 import urllib.request
 import streamlit as st
@@ -14,10 +12,10 @@ st.set_page_config(
     layout="wide",
 )
 
-# Configurações do GitHub
-GITHUB_TOKEN = st.secrets.get("GITHUB_TOKEN", "")
-GITHUB_REPO = st.secrets.get("GITHUB_REPO", "paolivsantos/gerador-transmissoes-r7")
-GITHUB_BRANCH = st.secrets.get("GITHUB_BRANCH", "main")
+# Configurações do GitHub (defina nos Secrets do Streamlit)
+GITHUB_TOKEN = st.secrets.get("GITHUB_TOKEN", "").strip()
+GITHUB_REPO = st.secrets.get("GITHUB_REPO", "paolivsantos/gerador-transmissoes-r7").strip()
+GITHUB_BRANCH = st.secrets.get("GITHUB_BRANCH", "main").strip()
 JSON_FILE_PATH = "estrutura_transmissoes.json"
 HISTORICO_DIR_PATH = "historico"
 
@@ -35,88 +33,8 @@ def _github_headers():
         "Authorization": f"Bearer {GITHUB_TOKEN}",
         "Accept": "application/vnd.github+json",
         "Content-Type": "application/json",
+        "User-Agent": "streamlit-transmissoes-r7",
     }
-
-
-def carregar_do_github(caminho_arquivo=JSON_FILE_PATH):
-    """Tenta carregar um JSON direto do repositório do GitHub."""
-    if not GITHUB_TOKEN or not GITHUB_REPO:
-        return None, None
-
-    url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{caminho_arquivo}?ref={GITHUB_BRANCH}"
-    req = urllib.request.Request(url, headers=_github_headers())
-
-    try:
-        with urllib.request.urlopen(req) as response:
-            data = json.loads(response.read().decode("utf-8"))
-            file_content = base64.b64decode(data["content"]).decode("utf-8")
-            return json.loads(file_content), data["sha"]
-    except Exception:
-        return None, None
-
-
-def commit_arquivo_github(caminho_arquivo, conteudo_texto, mensagem_commit, sha_atual=None):
-    """Cria ou atualiza um arquivo no GitHub via Contents API."""
-    if not GITHUB_TOKEN or not GITHUB_REPO:
-        return False
-
-    url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{caminho_arquivo}"
-    content_encoded = base64.b64encode(conteudo_texto.encode("utf-8")).decode("utf-8")
-
-    payload = {
-        "message": mensagem_commit,
-        "content": content_encoded,
-        "branch": GITHUB_BRANCH,
-    }
-    if sha_atual:
-        payload["sha"] = sha_atual
-
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers=_github_headers(),
-        method="PUT",
-    )
-    with urllib.request.urlopen(req):
-        return True
-
-
-def salvar_no_github(dados_dict, acao_historico="Atualização"):
-    """Salva o JSON principal e grava um snapshot diário/pontual em historico/."""
-    if not GITHUB_TOKEN or not GITHUB_REPO:
-        st.warning("Credenciais do GitHub não configuradas. Alterações ficam apenas na sessão atual.")
-        return False
-
-    try:
-        _, sha_atual = carregar_do_github(JSON_FILE_PATH)
-        json_str = json.dumps(dados_dict, ensure_ascii=False, indent=4)
-        ok_principal = commit_arquivo_github(
-            JSON_FILE_PATH,
-            json_str,
-            f"{acao_historico} via Streamlit [skip ci]",
-            sha_atual=sha_atual,
-        )
-
-        # Snapshot de histórico por timestamp (sem sobrescrever versões anteriores)
-        stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        caminho_snap = f"{HISTORICO_DIR_PATH}/transmissoes_{stamp}.json"
-        snapshot = {
-            "registrado_em": dados_dict.get("atualizado_em", ""),
-            "acao": acao_historico,
-            "campeonatos": dados_dict.get("campeonatos", {}),
-            "endpoints": dados_dict.get("endpoints", {}),
-            "status_list": dados_dict.get("status_list", []),
-        }
-        commit_arquivo_github(
-            caminho_snap,
-            json.dumps(snapshot, ensure_ascii=False, indent=2),
-            f"Snapshot histórico: {acao_historico} [skip ci]",
-            sha_atual=None,
-        )
-        return ok_principal
-    except Exception as e:
-        st.error(f"Erro ao salvar alteração no GitHub: {e}")
-        return False
 
 
 def normalizar_estrutura(dados):
@@ -138,9 +56,107 @@ def normalizar_estrutura(dados):
     return base
 
 
+def carregar_do_github(caminho_arquivo=JSON_FILE_PATH):
+    """Tenta carregar um JSON direto do repositório do GitHub. Retorna (dados, sha, erro)."""
+    if not GITHUB_TOKEN or not GITHUB_REPO:
+        return None, None, "Credenciais do GitHub (GITHUB_TOKEN ou GITHUB_REPO) não configuradas."
+
+    url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{caminho_arquivo}?ref={GITHUB_BRANCH}"
+    req = urllib.request.Request(url, headers=_github_headers())
+
+    try:
+        with urllib.request.urlopen(req, timeout=15) as response:
+            data = json.loads(response.read().decode("utf-8"))
+            file_content = base64.b64decode(data["content"]).decode("utf-8")
+            return json.loads(file_content), data["sha"], None
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            # Arquivo ainda não existe no repositório (será criado no primeiro save)
+            return None, None, None
+        corpo = e.read().decode("utf-8", errors="replace")
+        return None, None, f"HTTP {e.code} ao ler {caminho_arquivo}: {corpo}"
+    except Exception as e:
+        return None, None, f"Erro ao ler {caminho_arquivo}: {e}"
+
+
+def commit_arquivo_github(caminho_arquivo, conteudo_texto, mensagem_commit, sha_atual=None):
+    """Cria ou atualiza um arquivo no GitHub via Contents API."""
+    url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{caminho_arquivo}"
+    content_encoded = base64.b64encode(conteudo_texto.encode("utf-8")).decode("utf-8")
+
+    payload = {
+        "message": mensagem_commit,
+        "content": content_encoded,
+        "branch": GITHUB_BRANCH,
+    }
+    if sha_atual:
+        payload["sha"] = sha_atual
+
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers=_github_headers(),
+        method="PUT",
+    )
+    with urllib.request.urlopen(req, timeout=20):
+        return True
+
+
+def salvar_no_github(dados_dict, acao_historico="Atualização"):
+    """Salva o JSON principal e tenta gravar snapshot em historico/ de forma isolada."""
+    if not GITHUB_TOKEN or not GITHUB_REPO:
+        st.error("Credenciais do GitHub não configuradas nos Secrets.")
+        return False
+
+    # 1. Commit do arquivo principal
+    try:
+        _, sha_atual, err_leitura = carregar_do_github(JSON_FILE_PATH)
+        if err_leitura:
+            st.error(f"Falha ao obter SHA atual no GitHub: {err_leitura}")
+            return False
+
+        json_str = json.dumps(dados_dict, ensure_ascii=False, indent=4)
+        commit_arquivo_github(
+            JSON_FILE_PATH,
+            json_str,
+            f"{acao_historico} via Streamlit [skip ci]",
+            sha_atual=sha_atual,
+        )
+    except urllib.error.HTTPError as e:
+        corpo = e.read().decode("utf-8", errors="replace")
+        st.error(f"GitHub HTTP {e.code} ao salvar '{JSON_FILE_PATH}': {corpo}")
+        return False
+    except Exception as e:
+        st.error(f"Erro ao salvar '{JSON_FILE_PATH}' no GitHub: {e}")
+        return False
+
+    # 2. Snapshot de histórico (isolado para não bloquear o arquivo principal)
+    try:
+        stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        caminho_snap = f"{HISTORICO_DIR_PATH}/transmissoes_{stamp}.json"
+        snapshot = {
+            "registrado_em": dados_dict.get("atualizado_em", ""),
+            "acao": acao_historico,
+            "campeonatos": dados_dict.get("campeonatos", {}),
+            "endpoints": dados_dict.get("endpoints", {}),
+            "status_list": dados_dict.get("status_list", []),
+        }
+        commit_arquivo_github(
+            caminho_snap,
+            json.dumps(snapshot, ensure_ascii=False, indent=2),
+            f"Snapshot histórico: {acao_historico} [skip ci]",
+            sha_atual=None,
+        )
+    except Exception as e:
+        st.warning(f"Arquivo principal salvo, mas o snapshot em '{HISTORICO_DIR_PATH}/' falhou: {e}")
+
+    return True
+
+
 # Inicialização do estado
 if "dados_transmissao" not in st.session_state:
-    dados_git, _ = carregar_do_github(JSON_FILE_PATH)
+    dados_git, _, err_init = carregar_do_github(JSON_FILE_PATH)
+    st.session_state["erro_inicializacao"] = err_init
     st.session_state["dados_transmissao"] = normalizar_estrutura(dados_git)
 
 if "ultimo_campeonato_ativo" not in st.session_state:
@@ -155,14 +171,13 @@ def aplicar_e_sintonizar(novos_dados, ultimo_ativo=None, acao="Atualização"):
     novos_dados["historico"].insert(0, {"data_hora": agora_str, "acao": acao})
     novos_dados["historico"] = novos_dados["historico"][:200]
 
-    st.session_state["dados_transmissao"] = novos_dados
-    if ultimo_ativo is not None:
-        st.session_state["ultimo_campeonato_ativo"] = ultimo_ativo
-
     sucesso_git = salvar_no_github(novos_dados, acao_historico=acao)
     if sucesso_git:
-        st.toast("Alteração salva, snapshot registrado e sincronizado no GitHub!", icon="🚀")
-    st.rerun()
+        st.session_state["dados_transmissao"] = novos_dados
+        if ultimo_ativo is not None:
+            st.session_state["ultimo_campeonato_ativo"] = ultimo_ativo
+        st.toast("Alteração salva e sincronizada no GitHub!", icon="🚀")
+        st.rerun()
 
 
 dados = st.session_state["dados_transmissao"]
@@ -171,7 +186,27 @@ endpoints = dados["endpoints"]
 status_list = dados["status_list"]
 historico_log = dados["historico"]
 
-# --- SIDEBAR: RESUMO, BACKUP E IMPORTAÇÃO ---
+# --- SIDEBAR: STATUS, RESUMO E BACKUP ---
+st.sidebar.subheader("☁️ Conexão GitHub")
+if GITHUB_TOKEN and GITHUB_REPO:
+    st.sidebar.success(f"Conectado a `{GITHUB_REPO}` ({GITHUB_BRANCH})")
+else:
+    st.sidebar.error("Secrets `GITHUB_TOKEN` / `GITHUB_REPO` ausentes.")
+
+if st.session_state.get("erro_inicializacao"):
+    st.sidebar.error(st.session_state["erro_inicializacao"])
+
+if st.sidebar.button("🔄 Recarregar do GitHub", use_container_width=True):
+    dados_git, _, err_reload = carregar_do_github(JSON_FILE_PATH)
+    if err_reload:
+        st.sidebar.error(err_reload)
+    else:
+        st.session_state["erro_inicializacao"] = None
+        st.session_state["dados_transmissao"] = normalizar_estrutura(dados_git)
+        st.toast("Dados recarregados do GitHub!", icon="🔄")
+        st.rerun()
+
+st.sidebar.divider()
 total_jogos = sum(len(lista) for lista in campeonatos.values())
 st.sidebar.subheader("📊 Resumo Geral")
 st.sidebar.info(
@@ -183,37 +218,19 @@ if dados.get("atualizado_em"):
     st.sidebar.caption(f"Última sync: {dados['atualizado_em']}")
 
 st.sidebar.divider()
-st.sidebar.subheader("💾 Backup e Sincronização")
+st.sidebar.subheader("💾 Backup Local")
 json_str_backup = json.dumps(dados, ensure_ascii=False, indent=4)
 st.sidebar.download_button(
-    label="📥 Baixar Backup Local (JSON)",
+    label="📥 Baixar Backup (JSON)",
     data=json_str_backup,
     file_name="estrutura_transmissoes.json",
     mime="application/json",
     use_container_width=True,
 )
 
-json_file = st.sidebar.file_uploader("Forçar importação de JSON", type=["json"], key="json_uploader")
-if json_file is not None:
-    if st.sidebar.button("🔄 Substituir Dados pelo Arquivo", use_container_width=True):
-        try:
-            carregado = json.load(json_file)
-            if isinstance(carregado, dict) and "campeonatos" in carregado:
-                normalizado = normalizar_estrutura(carregado)
-                chaves_c = list(normalizado["campeonatos"].keys())
-                aplicar_e_sintonizar(
-                    normalizado,
-                    chaves_c[-1] if chaves_c else None,
-                    acao="Importação manual de JSON",
-                )
-            else:
-                st.sidebar.error("O arquivo JSON não possui o formato esperado.")
-        except Exception as e:
-            st.sidebar.error(f"Erro ao ler JSON: {e}")
-
 # --- CABEÇALHO ---
 st.title("📺 Gerenciador de Transmissão de Jogos")
-st.caption("Admin conectado ao GitHub Pages via `estrutura_transmissoes.json` com histórico de alterações.")
+st.caption("As alterações feitas aqui são enviadas automaticamente para `estrutura_transmissoes.json` no GitHub Pages.")
 
 # --- ABAS ---
 aba_jogos, aba_endpoints, aba_status, aba_historico, aba_pages = st.tabs([
@@ -321,7 +338,7 @@ with aba_jogos:
 
             c_conf, c_pag = st.columns([1.5, 2])
             with c_conf:
-                jogo_confronto = st.text_input("⚔️ Confronto (Time A x Time B)", placeholder="Ex: Corinthians x Palmeiras", key="j_conf")
+                jogo_confronto = st.text_input("⚔️ Confronto (Time A x Time B)", placeholder="Ex: Corinthians x Cerrado-GO", key="j_conf")
             with c_pag:
                 jogo_pagina = st.text_input("🔗 Página (URL para os usuários)", placeholder="https://esportes.r7.com/...", key="j_pag")
 
@@ -514,7 +531,7 @@ with aba_historico:
 # ==============================================================================
 with aba_pages:
     st.subheader("🌐 Arquivo `index.html` para GitHub Pages")
-    st.caption("Suba este arquivo uma única vez na raiz do repositório e ative o GitHub Pages. Ele lê `estrutura_transmissoes.json` automaticamente.")
+    st.caption("Suba este arquivo uma única vez na raiz do repositório. Ele lê `estrutura_transmissoes.json` automaticamente.")
 
     index_html_template = """<!DOCTYPE html>
 <html lang="pt-BR">
@@ -538,54 +555,77 @@ with aba_pages:
             text-align: center;
             border-bottom: 4px solid #137d00;
         }
-        .header-container h1 { margin: 0; font-size: 1.6rem; text-transform: uppercase; letter-spacing: 1px; }
+        .header-container h1 { margin: 0; font-size: 1.5rem; text-transform: uppercase; letter-spacing: 1px; }
         .last-update { margin-top: 6px; font-size: 0.8rem; color: #888; }
-        .main-wrapper { max-width: 1280px; margin: 30px auto; padding: 0 20px; display: flex; gap: 30px; }
+        .main-wrapper { max-width: 1280px; margin: 28px auto; padding: 0 20px; display: flex; gap: 28px; }
         .championship-sidebar {
-            width: 280px; flex-shrink: 0; background: #141414; border: 1px solid #222;
+            width: 270px; flex-shrink: 0; background: #141414; border: 1px solid #222;
             border-radius: 8px; padding: 15px; height: fit-content; position: sticky; top: 20px;
         }
-        .sidebar-title { font-size: 0.85rem; text-transform: uppercase; color: #888; margin: 0 0 12px 10px; }
+        .sidebar-title { font-size: 0.82rem; text-transform: uppercase; color: #888; margin: 0 0 12px 10px; }
         .menu-item {
             display: block; width: 100%; background: transparent; color: #ccc; border: none;
-            text-align: left; padding: 12px 15px; font-size: 0.95rem; font-weight: 600;
-            border-radius: 6px; cursor: pointer; margin-bottom: 4px;
+            text-align: left; padding: 11px 14px; font-size: 0.94rem; font-weight: 600;
+            border-radius: 6px; cursor: pointer; margin-bottom: 4px; transition: all 0.2s;
         }
-        .menu-item:hover { background-color: rgba(19, 125, 0, 0.12); color: #fff; }
+        .menu-item:hover { background-color: rgba(19, 125, 0, 0.14); color: #fff; }
         .menu-item.active { background-color: #137d00; color: #fff; }
         .content-area { flex-grow: 1; min-width: 0; }
         .page-title {
-            color: #137d00; font-size: 1.8rem; margin: 0 0 16px 0; text-transform: uppercase;
+            color: #137d00; font-size: 1.65rem; margin: 0 0 16px 0; text-transform: uppercase;
             border-bottom: 2px solid #137d00; padding-bottom: 10px;
         }
         .filters-bar {
             background: #141414; border: 1px solid #222; border-radius: 6px;
-            padding: 14px 16px; margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 12px;
+            padding: 12px 14px; margin-bottom: 22px; display: flex; flex-wrap: wrap; gap: 10px;
         }
         .filters-bar input, .filters-bar select {
             background: #0b0b0b; color: #fff; border: 1px solid #333;
-            border-radius: 4px; padding: 8px 12px; font-size: 0.9rem;
+            border-radius: 4px; padding: 8px 12px; font-size: 0.88rem;
         }
         .filters-bar input[type="text"] { flex: 1; min-width: 180px; }
+        .game-block { margin-bottom: 28px; }
+        .game-heading {
+            display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+            border-left: 4px solid #137d00; padding-left: 12px; margin-bottom: 10px;
+        }
+        .game-matchup { font-size: 1.35rem; font-weight: 800; text-transform: uppercase; color: #ffffff; }
+        .game-date { font-size: 0.95rem; font-weight: 600; color: #9e9e9e; }
+        .game-status {
+            margin-left: auto; font-size: 0.76rem; font-weight: 700; text-transform: uppercase;
+            color: #4af626; background: rgba(19, 125, 0, 0.18); border: 1px solid #137d00;
+            padding: 3px 10px; border-radius: 14px;
+        }
         .match-card {
             background: #141414; border: 1px solid #222; border-left: 5px solid #137d00;
-            border-radius: 6px; margin-bottom: 18px; padding: 18px 20px;
+            border-radius: 6px; padding: 16px 18px; box-shadow: 0 4px 15px rgba(0,0,0,0.45);
         }
-        .match-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
-        .match-title { font-size: 1.2rem; font-weight: 700; color: #fff; }
-        .status-badge {
-            background: rgba(19, 125, 0, 0.2); border: 1px solid #137d00; color: #4af626;
-            font-size: 0.78rem; font-weight: bold; padding: 4px 12px; border-radius: 20px; text-transform: uppercase;
+        .game-meta-bar {
+            display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 0.84rem;
+            color: #bdbdbd; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #232323;
         }
-        .match-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px 16px; font-size: 0.9rem; color: #ccc; margin-bottom: 14px; }
-        .meta-link { color: #4af626; text-decoration: none; }
-        .code-box-wrapper { background: #000; border: 1px solid #262626; border-radius: 4px; padding: 12px; margin-bottom: 12px; max-height: 180px; overflow: auto; }
+        .game-meta-bar strong { color: #e5e5e5; font-weight: 600; }
+        .meta-link { color: #4af626; text-decoration: none; word-break: break-all; }
+        .code-box-wrapper {
+            background: #050505; border: 1px solid #262626; border-radius: 6px;
+            padding: 14px 16px; margin-bottom: 14px; max-height: 220px; overflow: auto;
+        }
         pre { margin: 0; }
-        code { font-family: Consolas, Monaco, monospace; color: #4af626; font-size: 0.82rem; white-space: pre-wrap; word-break: break-all; }
-        .copy-btn { background-color: #137d00; color: #fff; border: none; padding: 8px 20px; font-size: 0.85rem; font-weight: bold; border-radius: 4px; cursor: pointer; }
+        code {
+            font-family: Consolas, Monaco, "Courier New", monospace;
+            color: #4af626; font-size: 0.86rem; line-height: 1.45; white-space: pre-wrap; word-break: break-word;
+        }
+        .copy-btn {
+            background-color: #137d00; color: #fff; border: none; padding: 9px 22px;
+            font-size: 0.9rem; font-weight: 700; border-radius: 5px; cursor: pointer;
+        }
         .copy-btn.copied { background-color: #fff; color: #000; }
         .empty-msg { color: #888; padding: 20px 0; }
-        @media (max-width: 820px) { .main-wrapper { flex-direction: column; } .championship-sidebar { width: 100%; position: static; } }
+        @media (max-width: 820px) {
+            .main-wrapper { flex-direction: column; }
+            .championship-sidebar { width: 100%; position: static; }
+            .game-status { margin-left: 0; }
+        }
     </style>
 </head>
 <body>
@@ -601,7 +641,7 @@ with aba_pages:
         <main class="content-area">
             <h1 id="tituloCampeonato" class="page-title">Carregando...</h1>
             <div class="filters-bar">
-                <input type="text" id="filtroBusca" placeholder="Buscar por time ou endpoint...">
+                <input type="text" id="filtroBusca" placeholder="Buscar por confronto ou endpoint...">
                 <select id="filtroStatus"><option value="">Todos os status</option></select>
                 <input type="date" id="filtroData">
             </div>
@@ -627,6 +667,7 @@ with aba_pages:
                 renderMenu();
             } catch (e) {
                 document.getElementById('lastUpdate').innerText = 'Erro ao carregar dados';
+                document.getElementById('listaJogos').innerHTML = '<p class="empty-msg">Falha ao ler estrutura_transmissoes.json.</p>';
             }
         }
 
@@ -667,21 +708,23 @@ with aba_pages:
                 return;
             }
             container.innerHTML = jogos.map(j => `
-                <div class="match-card">
-                    <div class="match-header">
-                        <span class="match-title">${esc(j.confronto)}</span>
-                        <span class="status-badge">${esc(j.status)}</span>
+                <section class="game-block">
+                    <div class="game-heading">
+                        <span class="game-matchup">${esc(j.confronto)}</span>
+                        <span class="game-date">${esc(j.data_br || j.data || '-')}</span>
+                        ${j.status ? `<span class="game-status">${esc(j.status)}</span>` : ''}
                     </div>
-                    <div class="match-meta">
-                        <div><strong>Data:</strong> ${esc(j.data_br || j.data || '-')}</div>
-                        <div><strong>Pré-Jogo:</strong> ${esc(j.horario_pre_jogo || '-')}</div>
-                        <div><strong>Jogo:</strong> ${esc(j.horario_jogo || '-')}</div>
-                        <div><strong>Endpoint:</strong> ${esc(j.endpoint || '-')}</div>
-                        <div><strong>Player:</strong> ${j.url_player ? `<a href="${esc(j.url_player)}" target="_blank" class="meta-link">Abrir Player</a>` : '-'}</div>
-                        <div><strong>Página:</strong> ${j.pagina ? `<a href="${esc(j.pagina)}" target="_blank" class="meta-link">Abrir Página</a>` : '-'}</div>
+                    <div class="match-card">
+                        <div class="game-meta-bar">
+                            <span><strong>Horário Pré-Jogo:</strong> ${esc(j.horario_pre_jogo || '-')}</span>
+                            <span><strong>Horário da Partida:</strong> ${esc(j.horario_jogo || '-')}</span>
+                            <span><strong>URL do Player:</strong> ${j.url_player ? `<a href="${esc(j.url_player)}" target="_blank" rel="noopener" class="meta-link">Abrir Player</a>` : '-'}</span>
+                            <span><strong>Link do Jogo:</strong> ${j.pagina ? `<a href="${esc(j.pagina)}" target="_blank" rel="noopener" class="meta-link">Abrir Página</a>` : '-'}</span>
+                            ${j.endpoint ? `<span><strong>Endpoint:</strong> ${esc(j.endpoint)}</span>` : ''}
+                        </div>
+                        ${j.embed ? `<div class="code-box-wrapper"><pre><code>${esc(j.embed)}</code></pre></div><button class="copy-btn" data-code="${esc(j.embed)}" onclick="copiarTexto(this)">Copiar</button>` : '<span style="color:#888;font-size:0.85rem;">Sem código embed vinculado.</span>'}
                     </div>
-                    ${j.embed ? `<div class="code-box-wrapper"><pre><code>${esc(j.embed)}</code></pre></div><button class="copy-btn" data-code="${esc(j.embed)}" onclick="copiarTexto(this)">Copiar Embed</button>` : ''}
-                </div>
+                </section>
             `).join('');
         }
 
