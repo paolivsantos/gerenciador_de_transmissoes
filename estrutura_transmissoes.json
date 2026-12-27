@@ -1,5 +1,5 @@
 {
-    "atualizado_em": "27/12/2026 14:10:09",
+    "atualizado_em": "27/12/2026 14:10:49",
     "campeonatos": {
         "Copa SP de Futebol Júnior 2027": [
             {
@@ -36,12 +36,15 @@
     },
     "status_list": [
         "Próximo Jogo",
-        "Ao Vivo",
         "Pré-Jogo",
         "Partida Realizada",
         "Adiado"
     ],
     "historico": [
+        {
+            "data_hora": "27/12/2026 14:10:49",
+            "acao": "Removeu status 'Ao Vivo'"
+        },
         {
             "data_hora": "27/12/2026 14:10:09",
             "acao": "Adicionou jogo 'Corinthians X Cerrado-GO' em 'Copa SP de Futebol Júnior 2027'"
