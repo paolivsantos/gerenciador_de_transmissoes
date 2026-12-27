@@ -22,15 +22,6 @@ HISTORICO_DIR_PATH = "historico"
 
 DEFAULT_STATUS_LIST = ["Próximo Jogo", "Partida Realizada"]
 
-DEFAULT_DATA = {
-    "atualizado_em": "",
-    "campeonatos": {},
-    "campeonatos_meta": {},
-    "endpoints": {},
-    "status_list": DEFAULT_STATUS_LIST.copy(),
-    "historico": [],
-}
-
 
 def _github_headers():
     return {
@@ -77,7 +68,6 @@ def normalizar_estrutura(dados):
         if isinstance(dados.get("historico"), list):
             base["historico"] = dados["historico"]
 
-    # Garante metadado de visibilidade e ID único para cada jogo
     for nome_camp, lista_jogos in base["campeonatos"].items():
         if nome_camp not in base["campeonatos_meta"]:
             base["campeonatos_meta"][nome_camp] = {"visivel": True}
@@ -89,7 +79,7 @@ def normalizar_estrutura(dados):
                 jogo["id"] = str(uuid.uuid4())[:8]
             jogo.setdefault("horario_pre_jogo", "")
             jogo.setdefault("horario_jogo", "")
-            jogo.setdefault("horario_pos_jogo", "")
+            jogo.pop("horario_pos_jogo", None)
 
     return base
 
@@ -270,7 +260,7 @@ st.sidebar.download_button(
 st.title("📺 Gerenciador de Transmissão de Jogos")
 st.caption("As alterações feitas aqui são enviadas automaticamente para `estrutura_transmissoes.json` no GitHub Pages.")
 
-# --- ABAS REORGANIZADAS POR ORDEM DE CADASTRO ---
+# --- ABAS ---
 aba_endpoints, aba_status, aba_jogos, aba_historico, aba_pages = st.tabs([
     "1️⃣ Endpoints (Player & Embed)",
     "2️⃣ Status",
@@ -333,7 +323,7 @@ with aba_endpoints:
 # ==============================================================================
 with aba_status:
     st.subheader("🏷️ Gerenciar Status")
-    st.caption("Sugestão padrão: **Próximo Jogo** e **Partida Realizada**. Pré-Jogo e Pós-Jogo agora ficam como informações de horário dentro de cada jogo.")
+    st.caption("Sugestão padrão: **Próximo Jogo** e **Partida Realizada**.")
 
     cs1, cs2 = st.columns([3, 1], vertical_alignment="bottom")
     with cs1:
@@ -416,21 +406,20 @@ with aba_jogos:
                 rename_camp = st.text_input("Renomear campeonato:", value=camp_sel, key=f"ren_{camp_sel}")
                 if st.button("✏️ Renomear", key=f"btn_ren_{camp_sel}", use_container_width=True):
                     novo_n = rename_camp.strip()
-                    if not novo_n or novo_n == camp_sel:
-                        pass
-                    elif novo_n in campeonatos:
-                        st.error("Já existe um campeonato com esse nome.")
-                    else:
-                        novos_dados = json.loads(json.dumps(dados))
-                        novos_dados["campeonatos"] = {
-                            (novo_n if k == camp_sel else k): v
-                            for k, v in novos_dados["campeonatos"].items()
-                        }
-                        meta_antiga = novos_dados["campeonatos_meta"].pop(camp_sel, {"visivel": True})
-                        novos_dados["campeonatos_meta"][novo_n] = meta_antiga
-                        aplicar_e_sintonizar(
-                            novos_dados, novo_n, acao=f"Renomeou campeonato '{camp_sel}' para '{novo_n}'"
-                        )
+                    if novo_n and novo_n != camp_sel:
+                        if novo_n in campeonatos:
+                            st.error("Já existe um campeonato com esse nome.")
+                        else:
+                            novos_dados = json.loads(json.dumps(dados))
+                            novos_dados["campeonatos"] = {
+                                (novo_n if k == camp_sel else k): v
+                                for k, v in novos_dados["campeonatos"].items()
+                            }
+                            meta_antiga = novos_dados["campeonatos_meta"].pop(camp_sel, {"visivel": True})
+                            novos_dados["campeonatos_meta"][novo_n] = meta_antiga
+                            aplicar_e_sintonizar(
+                                novos_dados, novo_n, acao=f"Renomeou campeonato '{camp_sel}' para '{novo_n}'"
+                            )
 
             with col_B:
                 st.write("Ordem:")
@@ -462,21 +451,19 @@ with aba_jogos:
                         acao=f"Excluiu campeonato '{camp_sel}'",
                     )
 
-        # Cadastro de NOVO jogo
+        # Cadastro de NOVO jogo (sem Pós-Jogo)
         st.markdown(f"### ➕ Adicionar Novo Jogo em **{camp_sel}**")
         if not endpoints:
             st.warning("⚠️ Cadastre um **Endpoint** na aba *1️⃣ Endpoints* para vincular URL e Embed automaticamente.")
 
         with st.container(border=True):
-            c_data, c_pre, c_hora, c_pos, c_status = st.columns([1.2, 0.9, 0.9, 0.9, 1.3])
+            c_data, c_pre, c_hora, c_status = st.columns([1.3, 1, 1, 1.4])
             with c_data:
                 jogo_data = st.date_input("📅 Data do Jogo", value=date.today(), format="DD/MM/YYYY", key="j_data")
             with c_pre:
                 jogo_pre = st.time_input("🕒 Pré-Jogo", value=time(15, 30), key="j_pre")
             with c_hora:
                 jogo_hora = st.time_input("⚽ Jogo", value=time(16, 0), key="j_hora")
-            with c_pos:
-                jogo_pos = st.time_input("🎙️ Pós-Jogo", value=time(18, 0), key="j_pos")
             with c_status:
                 jogo_status = st.selectbox("🏷️ Status", status_list if status_list else ["Próximo Jogo"], key="j_status")
 
@@ -509,7 +496,6 @@ with aba_jogos:
                         "confronto": jogo_confronto.strip(),
                         "horario_pre_jogo": jogo_pre.strftime("%H:%M"),
                         "horario_jogo": jogo_hora.strftime("%H:%M"),
-                        "horario_pos_jogo": jogo_pos.strftime("%H:%M"),
                         "endpoint": jogo_endpoint if opcoes_endpoint else "",
                         "url_player": url_auto,
                         "embed": embed_auto,
@@ -527,7 +513,7 @@ with aba_jogos:
                         acao=f"Adicionou jogo '{jogo_confronto.strip()}' em '{camp_sel}'",
                     )
 
-        # Listagem e EDIÇÃO IN-PLACE (sem duplicar)
+        # Listagem e EDIÇÃO IN-PLACE (sem duplicar e sem Pós-Jogo)
         jogos_lista = campeonatos[camp_sel]
         st.markdown(f"### 📋 Jogos Cadastrados ({len(jogos_lista)})")
         if not jogos_lista:
@@ -540,7 +526,7 @@ with aba_jogos:
                     f"{j.get('confronto', '')}  [{j.get('status', '')}]"
                 )
                 with st.expander(titulo_exp, expanded=False):
-                    e_data, e_pre, e_hora, e_pos, e_status = st.columns([1.2, 0.9, 0.9, 0.9, 1.3])
+                    e_data, e_pre, e_hora, e_status = st.columns([1.3, 1, 1, 1.4])
                     with e_data:
                         ed_data = st.date_input(
                             "📅 Data",
@@ -559,12 +545,6 @@ with aba_jogos:
                             "⚽ Jogo",
                             value=_parse_time_str(j.get("horario_jogo"), time(16, 0)),
                             key=f"ed_hora_{j_id}",
-                        )
-                    with e_pos:
-                        ed_pos = st.time_input(
-                            "🎙️ Pós-Jogo",
-                            value=_parse_time_str(j.get("horario_pos_jogo"), time(18, 0)),
-                            key=f"ed_pos_{j_id}",
                         )
                     with e_status:
                         idx_st = status_list.index(j.get("status")) if j.get("status") in status_list else 0
@@ -601,7 +581,6 @@ with aba_jogos:
                                         "confronto": ed_conf.strip(),
                                         "horario_pre_jogo": ed_pre.strftime("%H:%M"),
                                         "horario_jogo": ed_hora.strftime("%H:%M"),
-                                        "horario_pos_jogo": ed_pos.strftime("%H:%M"),
                                         "endpoint": ed_ep,
                                         "url_player": ed_url,
                                         "embed": ed_emb,
@@ -642,254 +621,8 @@ with aba_historico:
 # ABA 5: GITHUB PAGES (index.html)
 # ==============================================================================
 with aba_pages:
-    st.subheader("🌐 Arquivo `index.html` para GitHub Pages")
-    st.caption("Suba este arquivo na raiz do repositório para refletir ocultação de campeonatos e horário de Pós-Jogo.")
-
-    index_html_template = """<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Central de Transmissões - R7 Esportes</title>
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: #0b0b0b;
-            color: #ffffff;
-            margin: 0;
-            padding: 0;
-        }
-        .header-container {
-            width: 100%;
-            background-color: #000;
-            padding: 20px;
-            text-align: center;
-            border-bottom: 4px solid #137d00;
-        }
-        .header-container h1 { margin: 0; font-size: 1.5rem; text-transform: uppercase; letter-spacing: 1px; }
-        .header-meta { margin-top: 8px; display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; }
-        .last-update { font-size: 0.82rem; color: #9e9e9e; }
-        .refresh-btn {
-            background-color: #141414; color: #4af626; border: 1px solid #137d00;
-            border-radius: 4px; padding: 4px 12px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
-        }
-        .main-wrapper { max-width: 1280px; margin: 28px auto; padding: 0 20px; display: flex; gap: 28px; }
-        .championship-sidebar {
-            width: 270px; flex-shrink: 0; background: #141414; border: 1px solid #222;
-            border-radius: 8px; padding: 15px; height: fit-content; position: sticky; top: 20px;
-        }
-        .sidebar-title { font-size: 0.82rem; text-transform: uppercase; color: #888; margin: 0 0 12px 10px; }
-        .menu-item {
-            display: block; width: 100%; background: transparent; color: #ccc; border: none;
-            text-align: left; padding: 11px 14px; font-size: 0.94rem; font-weight: 600;
-            border-radius: 6px; cursor: pointer; margin-bottom: 4px; transition: all 0.2s;
-        }
-        .menu-item:hover { background-color: rgba(19, 125, 0, 0.14); color: #fff; }
-        .menu-item.active { background-color: #137d00; color: #fff; }
-        .content-area { flex-grow: 1; min-width: 0; }
-        .page-title {
-            color: #137d00; font-size: 1.65rem; margin: 0 0 16px 0; text-transform: uppercase;
-            border-bottom: 2px solid #137d00; padding-bottom: 10px;
-        }
-        .filters-bar {
-            background: #141414; border: 1px solid #222; border-radius: 6px;
-            padding: 12px 14px; margin-bottom: 22px; display: flex; flex-wrap: wrap; gap: 10px;
-        }
-        .filters-bar input, .filters-bar select {
-            background: #0b0b0b; color: #fff; border: 1px solid #333;
-            border-radius: 4px; padding: 8px 12px; font-size: 0.88rem;
-        }
-        .filters-bar input[type="text"] { flex: 1; min-width: 180px; }
-        .game-block { margin-bottom: 28px; }
-        .game-heading {
-            display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
-            border-left: 4px solid #137d00; padding-left: 12px; margin-bottom: 10px;
-        }
-        .game-matchup { font-size: 1.35rem; font-weight: 800; text-transform: uppercase; color: #ffffff; }
-        .game-date { font-size: 0.95rem; font-weight: 600; color: #9e9e9e; }
-        .game-status {
-            margin-left: auto; font-size: 0.76rem; font-weight: 700; text-transform: uppercase;
-            color: #4af626; background: rgba(19, 125, 0, 0.18); border: 1px solid #137d00;
-            padding: 3px 10px; border-radius: 14px;
-        }
-        .match-card {
-            background: #141414; border: 1px solid #222; border-left: 5px solid #137d00;
-            border-radius: 6px; padding: 16px 18px; box-shadow: 0 4px 15px rgba(0,0,0,0.45);
-        }
-        .game-meta-bar {
-            display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 0.84rem;
-            color: #bdbdbd; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #232323;
-        }
-        .game-meta-bar strong { color: #e5e5e5; font-weight: 600; }
-        .meta-link { color: #4af626; text-decoration: none; word-break: break-all; }
-        .code-box-wrapper {
-            background: #050505; border: 1px solid #262626; border-radius: 6px;
-            padding: 14px 16px; margin-bottom: 14px; max-height: 220px; overflow: auto;
-        }
-        pre { margin: 0; }
-        code {
-            font-family: Consolas, Monaco, "Courier New", monospace;
-            color: #4af626; font-size: 0.86rem; line-height: 1.45; white-space: pre-wrap; word-break: break-word;
-        }
-        .copy-btn {
-            background-color: #137d00; color: #fff; border: none; padding: 9px 22px;
-            font-size: 0.9rem; font-weight: 700; border-radius: 5px; cursor: pointer;
-        }
-        .copy-btn.copied { background-color: #fff; color: #000; }
-        .empty-msg { color: #888; padding: 20px 0; }
-        .error-box {
-            background: #1d1010; border: 1px solid #7f1d1d; border-left: 5px solid #ef4444;
-            border-radius: 6px; padding: 16px 18px; color: #fecaca; font-size: 0.92rem; line-height: 1.5;
-        }
-        @media (max-width: 820px) {
-            .main-wrapper { flex-direction: column; }
-            .championship-sidebar { width: 100%; position: static; }
-            .game-status { margin-left: 0; }
-        }
-    </style>
-</head>
-<body>
-    <header class="header-container">
-        <h1>Central de Transmissões</h1>
-        <div class="header-meta">
-            <div id="lastUpdate" class="last-update">Carregando dados...</div>
-            <button type="button" class="refresh-btn" onclick="carregarDados()">Atualizar agora</button>
-        </div>
-    </header>
-    <div class="main-wrapper">
-        <aside class="championship-sidebar">
-            <div class="sidebar-title">Campeonatos</div>
-            <div id="menuCampeonatos"></div>
-        </aside>
-        <main class="content-area">
-            <h1 id="tituloCampeonato" class="page-title">Carregando...</h1>
-            <div class="filters-bar">
-                <input type="text" id="filtroBusca" placeholder="Buscar por confronto ou endpoint...">
-                <select id="filtroStatus"><option value="">Todos os status</option></select>
-                <input type="date" id="filtroData">
-            </div>
-            <div id="listaJogos"></div>
-        </main>
-    </div>
-    <script>
-        let dadosGlobais = { campeonatos: {}, campeonatos_meta: {}, status_list: [] };
-        let campeonatoAtivo = null;
-        const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-
-        function popularFiltroStatus() {
-            const sel = document.getElementById('filtroStatus');
-            const valorAtual = sel.value;
-            sel.innerHTML = '<option value="">Todos os status</option>';
-            (dadosGlobais.status_list || []).forEach(st => {
-                const o = document.createElement('option'); o.value = st; o.textContent = st; sel.appendChild(o);
-            });
-            if ([...sel.options].some(o => o.value === valorAtual)) sel.value = valorAtual;
-        }
-
-        async function carregarDados() {
-            const elStatus = document.getElementById('lastUpdate');
-            const elLista = document.getElementById('listaJogos');
-            try {
-                const resp = await fetch(`./estrutura_transmissoes.json?t=${Date.now()}`, { cache: 'no-store' });
-                if (!resp.ok) throw new Error(`HTTP ${resp.status} ao ler estrutura_transmissoes.json`);
-                const texto = await resp.text();
-                if (!texto.trim()) throw new Error('O ficheiro estrutura_transmissoes.json está vazio.');
-                dadosGlobais = JSON.parse(texto);
-                elStatus.innerText = dadosGlobais.atualizado_em
-                    ? `Última atualização: ${dadosGlobais.atualizado_em}`
-                    : 'Sincronizado via GitHub';
-                popularFiltroStatus();
-                renderMenu();
-            } catch (e) {
-                elStatus.innerText = 'Erro ao carregar dados';
-                document.getElementById('tituloCampeonato').innerText = 'Erro de leitura';
-                elLista.innerHTML = `<div class="error-box"><strong>Falha ao ler estrutura_transmissoes.json:</strong> ${esc(e.message)}</div>`;
-            }
-        }
-
-        function renderMenu() {
-            const menu = document.getElementById('menuCampeonatos');
-            menu.innerHTML = '';
-            const meta = dadosGlobais.campeonatos_meta || {};
-            const chaves = Object.keys(dadosGlobais.campeonatos || {}).filter(nome => {
-                return meta[nome] ? meta[nome].visivel !== false : true;
-            });
-            if (!chaves.length) {
-                document.getElementById('tituloCampeonato').innerText = 'Nenhum campeonato';
-                document.getElementById('listaJogos').innerHTML = '<p class="empty-msg">Nenhum campeonato visível no momento.</p>';
-                return;
-            }
-            if (!campeonatoAtivo || !chaves.includes(campeonatoAtivo)) campeonatoAtivo = chaves[chaves.length - 1];
-            chaves.forEach(nome => {
-                const btn = document.createElement('button');
-                btn.className = 'menu-item' + (nome === campeonatoAtivo ? ' active' : '');
-                btn.textContent = nome;
-                btn.onclick = () => { campeonatoAtivo = nome; renderMenu(); };
-                menu.appendChild(btn);
-            });
-            renderJogos();
-        }
-
-        function renderJogos() {
-            document.getElementById('tituloCampeonato').innerText = campeonatoAtivo || '';
-            const busca = document.getElementById('filtroBusca').value.toLowerCase().trim();
-            const status = document.getElementById('filtroStatus').value;
-            const dataF = document.getElementById('filtroData').value;
-            const jogos = (dadosGlobais.campeonatos[campeonatoAtivo] || []).filter(j => {
-                if (busca && !`${j.confronto || ''} ${j.endpoint || ''}`.toLowerCase().includes(busca)) return false;
-                if (status && j.status !== status) return false;
-                if (dataF && j.data !== dataF) return false;
-                return true;
-            });
-            const container = document.getElementById('listaJogos');
-            if (!jogos.length) {
-                container.innerHTML = '<p class="empty-msg">Nenhum jogo encontrado.</p>';
-                return;
-            }
-            container.innerHTML = jogos.map(j => `
-                <section class="game-block">
-                    <div class="game-heading">
-                        <span class="game-matchup">${esc(j.confronto)}</span>
-                        <span class="game-date">${esc(j.data_br || j.data || '-')}</span>
-                        ${j.status ? `<span class="game-status">${esc(j.status)}</span>` : ''}
-                    </div>
-                    <div class="match-card">
-                        <div class="game-meta-bar">
-                            <span><strong>Pré-Jogo:</strong> ${esc(j.horario_pre_jogo || '-')}</span>
-                            <span><strong>Jogo:</strong> ${esc(j.horario_jogo || '-')}</span>
-                            <span><strong>Pós-Jogo:</strong> ${esc(j.horario_pos_jogo || '-')}</span>
-                            <span><strong>Player:</strong> ${j.url_player ? `<a href="${esc(j.url_player)}" target="_blank" rel="noopener" class="meta-link">Abrir Player</a>` : '-'}</span>
-                            <span><strong>Página:</strong> ${j.pagina ? `<a href="${esc(j.pagina)}" target="_blank" rel="noopener" class="meta-link">Abrir Página</a>` : '-'}</span>
-                            ${j.endpoint ? `<span><strong>Endpoint:</strong> ${esc(j.endpoint)}</span>` : ''}
-                        </div>
-                        ${j.embed ? `<div class="code-box-wrapper"><pre><code>${esc(j.embed)}</code></pre></div><button type="button" class="copy-btn" data-code="${esc(j.embed)}" onclick="copiarTexto(this)">Copiar</button>` : '<span style="color:#888;font-size:0.85rem;">Sem código embed vinculado.</span>'}
-                    </div>
-                </section>
-            `).join('');
-        }
-
-        function copiarTexto(btn) {
-            navigator.clipboard.writeText(btn.getAttribute('data-code')).then(() => {
-                const orig = btn.innerText; btn.innerText = 'Copiado!'; btn.classList.add('copied');
-                setTimeout(() => { btn.innerText = orig; btn.classList.remove('copied'); }, 2000);
-            });
-        }
-
-        document.getElementById('filtroBusca').addEventListener('input', renderJogos);
-        document.getElementById('filtroStatus').addEventListener('change', renderJogos);
-        document.getElementById('filtroData').addEventListener('change', renderJogos);
-        carregarDados();
-    </script>
-</body>
-</html>
-"""
-
-    st.download_button(
-        label="📥 Baixar index.html atualizado",
-        data=index_html_template,
-        file_name="index.html",
-        mime="text/html",
-        type="primary",
+    st.subheader("🌐 GitHub Pages")
+    st.info(
+        "O `index.html` é mantido diretamente na raiz do repositório e lê `estrutura_transmissoes.json` "
+        "dinamicamente. Não é necessário regenerar ou re-embedar a cada alteração de jogo."
     )
-    st.code(index_html_template, language="html")
