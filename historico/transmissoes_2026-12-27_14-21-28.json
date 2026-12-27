@@ -1,0 +1,38 @@
+{
+  "registrado_em": "27/12/2026 14:21:27",
+  "acao": "Atualizou jogo 'Corinthians X Cerrado-GO' em 'Copa SP de Futebol Júnior 2027'",
+  "campeonatos": {
+    "Copa SP de Futebol Júnior 2027": [
+      {
+        "id": "ddda5c8a",
+        "data": "2027-01-03",
+        "data_br": "03/01/2027",
+        "confronto": "Corinthians X Cerrado-GO",
+        "horario_pre_jogo": "10:50",
+        "horario_jogo": "11:00",
+        "horario_pos_jogo": "01:00",
+        "endpoint": "Copa SP",
+        "url_player": "https://www.r7.com/live/6b2a8484101a54d40e28382e/",
+        "embed": "<div\n  class=\"r7-player-wrap\"\n  style=\"position: relative; aspect-ratio: 16/9; width: 100%;\">\n  <div\n    class=\"r7-player-box\"\n    style=\"border-radius: 0.25rem; color: transparent; background: #f4f4f4;\">\n    <iframe\n      src=\"https://www.r7.com/live/6b2a8484101a54d40e28382e/\"\n      title=\"Player Ao Vivo R7\"\n      style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111;\"\n      allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\"\n      allowfullscreen\n      loading=\"lazy\"\n      referrerpolicy=\"strict-origin-when-cross-origin\"\n    ></iframe>\n  </div>\n</div>",
+        "pagina": "https://esportes.r7.com/futebol/copa-sao-paulo/lance-a-lance/corinthians-x-cerrado-go-03012027/",
+        "status": "Próximo Jogo"
+      }
+    ]
+  },
+  "campeonatos_meta": {
+    "Copa SP de Futebol Júnior 2027": {
+      "visivel": true
+    }
+  },
+  "endpoints": {
+    "Copa SP": {
+      "url_player": "https://www.r7.com/live/6b2a8484101a54d40e28382e/",
+      "embed": "<div\n  class=\"r7-player-wrap\"\n  style=\"position: relative; aspect-ratio: 16/9; width: 100%;\">\n  <div\n    class=\"r7-player-box\"\n    style=\"border-radius: 0.25rem; color: transparent; background: #f4f4f4;\">\n    <iframe\n      src=\"https://www.r7.com/live/6b2a8484101a54d40e28382e/\"\n      title=\"Player Ao Vivo R7\"\n      style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111;\"\n      allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\"\n      allowfullscreen\n      loading=\"lazy\"\n      referrerpolicy=\"strict-origin-when-cross-origin\"\n    ></iframe>\n  </div>\n</div>"
+    }
+  },
+  "status_list": [
+    "Próximo Jogo",
+    "Partida Realizada",
+    "Adiado"
+  ]
+}
