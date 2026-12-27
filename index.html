@@ -21,11 +21,10 @@
             border-bottom: 4px solid #137d00;
         }
         .header-container h1 { margin: 0; font-size: 1.5rem; text-transform: uppercase; letter-spacing: 1px; }
-        .header-meta { margin-top: 8px; display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; }
-        .last-update { font-size: 0.82rem; color: #9e9e9e; }
+        .header-meta { margin-top: 10px; display: flex; justify-content: center; align-items: center; }
         .refresh-btn {
             background-color: #141414; color: #4af626; border: 1px solid #137d00;
-            border-radius: 4px; padding: 4px 12px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+            border-radius: 4px; padding: 5px 14px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
         }
         .refresh-btn:hover { background-color: rgba(19, 125, 0, 0.2); }
 
@@ -223,7 +222,6 @@
     <header class="header-container">
         <h1>Transmissões Campeonatos R7</h1>
         <div class="header-meta">
-            <div id="lastUpdate" class="last-update">Carregando dados...</div>
             <button type="button" class="refresh-btn" onclick="carregarDados()">Atualizar agora</button>
         </div>
     </header>
@@ -452,7 +450,6 @@
         }
 
         async function carregarDados() {
-            const elStatus = document.getElementById('lastUpdate');
             const elLista = document.getElementById('listaJogos');
             try {
                 const resp = await fetch(`./estrutura_transmissoes.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -460,13 +457,9 @@
                 const texto = await resp.text();
                 if (!texto.trim()) throw new Error('O ficheiro estrutura_transmissoes.json está vazio.');
                 dadosGlobais = JSON.parse(texto);
-                elStatus.innerText = dadosGlobais.atualizado_em
-                    ? `Última atualização: ${dadosGlobais.atualizado_em}`
-                    : 'Sincronizado via GitHub';
                 popularFiltroStatus();
                 renderMenu();
             } catch (e) {
-                elStatus.innerText = 'Erro ao carregar dados';
                 document.getElementById('highlightsSection').style.display = 'none';
                 document.getElementById('tituloCampeonato').innerText = 'Erro de leitura';
                 elLista.innerHTML = `<div class="error-box"><strong>Falha ao ler estrutura_transmissoes.json:</strong> ${esc(e.message)}</div>`;
