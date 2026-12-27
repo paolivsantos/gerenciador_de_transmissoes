@@ -1,0 +1,219 @@
+{
+  "registrado_em": "27/12/2026 15:02:10",
+  "acao": "Adicionou jogo 'Noroeste x Corinthians' em 'Paulistão 2027'",
+  "campeonatos": {
+    "Copinha SP 2027": [
+      {
+        "id": "ddda5c8a",
+        "data": "2027-01-03",
+        "data_br": "03/01/2027",
+        "confronto": "Corinthians X Cerrado-GO",
+        "horario_pre_jogo": "10:50",
+        "horario_jogo": "11:00",
+        "endpoint": "Copa SP",
+        "url_player": "https://www.r7.com/live/6b2a8484101a54d40e28382e/",
+        "embed": "<div\n  class=\"r7-player-wrap\"\n  style=\"position: relative; aspect-ratio: 16/9; width: 100%;\">\n  <div\n    class=\"r7-player-box\"\n    style=\"border-radius: 0.25rem; color: transparent; background: #f4f4f4;\">\n    <iframe\n      src=\"https://www.r7.com/live/6b2a8484101a54d40e28382e/\"\n      title=\"Player Ao Vivo R7\"\n      style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111;\"\n      allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\"\n      allowfullscreen\n      loading=\"lazy\"\n      referrerpolicy=\"strict-origin-when-cross-origin\"\n    ></iframe>\n  </div>\n</div>",
+        "pagina": "https://esportes.r7.com/futebol/copa-sao-paulo/lance-a-lance/corinthians-x-cerrado-go-03012027/",
+        "status": "Próximo Jogo"
+      },
+      {
+        "id": "b7e82ff7",
+        "data": "2027-01-03",
+        "data_br": "03/01/2027",
+        "confronto": "Vasco x Camaçariense-BA",
+        "horario_pre_jogo": "10:50",
+        "horario_jogo": "11:00",
+        "endpoint": "Copa SP 2",
+        "url_player": "https://www.r7.com/live/6b2a863d101a54d40e28382f/",
+        "embed": "<div\n  class=\"r7-player-wrap\"\n  style=\"position: relative; aspect-ratio: 16/9; width: 100%;\"\n>\n  <div\n    class=\"r7-player-box\"\n    style=\"border-radius: 0.25rem; color: transparent; background: #f4f4f4;\"\n  >\n    <iframe\n      src=\"https://www.r7.com/live/6b2a863d101a54d40e28382f/\"\n      title=\"Player Ao Vivo R7\"\n      style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111;\"\n      allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\"\n      allowfullscreen\n      loading=\"lazy\"\n      referrerpolicy=\"strict-origin-when-cross-origin\"\n    ></iframe>\n  </div>\n</div>",
+        "pagina": "",
+        "status": "Próximo Jogo"
+      },
+      {
+        "id": "d3297c3a",
+        "data": "2027-01-05",
+        "data_br": "05/01/2027",
+        "confronto": "Cruzeiro x Treze-PB",
+        "horario_pre_jogo": "14:50",
+        "horario_jogo": "15:00",
+        "endpoint": "Copa SP",
+        "url_player": "https://www.r7.com/live/6b2a8484101a54d40e28382e/",
+        "embed": "<div\n  class=\"r7-player-wrap\"\n  style=\"position: relative; aspect-ratio: 16/9; width: 100%;\">\n  <div\n    class=\"r7-player-box\"\n    style=\"border-radius: 0.25rem; color: transparent; background: #f4f4f4;\">\n    <iframe\n      src=\"https://www.r7.com/live/6b2a8484101a54d40e28382e/\"\n      title=\"Player Ao Vivo R7\"\n      style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111;\"\n      allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\"\n      allowfullscreen\n      loading=\"lazy\"\n      referrerpolicy=\"strict-origin-when-cross-origin\"\n    ></iframe>\n  </div>\n</div>",
+        "pagina": "",
+        "status": "Próximo Jogo"
+      },
+      {
+        "id": "6f87c7e2",
+        "data": "2027-01-06",
+        "data_br": "06/01/2027",
+        "confronto": "Porto Vitória-ES x Santos",
+        "horario_pre_jogo": "17:20",
+        "horario_jogo": "17:30",
+        "endpoint": "Copa SP",
+        "url_player": "https://www.r7.com/live/6b2a8484101a54d40e28382e/",
+        "embed": "<div\n  class=\"r7-player-wrap\"\n  style=\"position: relative; aspect-ratio: 16/9; width: 100%;\">\n  <div\n    class=\"r7-player-box\"\n    style=\"border-radius: 0.25rem; color: transparent; background: #f4f4f4;\">\n    <iframe\n      src=\"https://www.r7.com/live/6b2a8484101a54d40e28382e/\"\n      title=\"Player Ao Vivo R7\"\n      style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111;\"\n      allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\"\n      allowfullscreen\n      loading=\"lazy\"\n      referrerpolicy=\"strict-origin-when-cross-origin\"\n    ></iframe>\n  </div>\n</div>",
+        "pagina": "",
+        "status": "Próximo Jogo"
+      },
+      {
+        "id": "01879030",
+        "data": "2027-01-07",
+        "data_br": "07/01/2027",
+        "confronto": "Capitão Poço-PA x São Paulo",
+        "horario_pre_jogo": "16:50",
+        "horario_jogo": "17:00",
+        "endpoint": "Copa SP",
+        "url_player": "https://www.r7.com/live/6b2a8484101a54d40e28382e/",
+        "embed": "<div\n  class=\"r7-player-wrap\"\n  style=\"position: relative; aspect-ratio: 16/9; width: 100%;\">\n  <div\n    class=\"r7-player-box\"\n    style=\"border-radius: 0.25rem; color: transparent; background: #f4f4f4;\">\n    <iframe\n      src=\"https://www.r7.com/live/6b2a8484101a54d40e28382e/\"\n      title=\"Player Ao Vivo R7\"\n      style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111;\"\n      allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\"\n      allowfullscreen\n      loading=\"lazy\"\n      referrerpolicy=\"strict-origin-when-cross-origin\"\n    ></iframe>\n  </div>\n</div>",
+        "pagina": "",
+        "status": "Próximo Jogo"
+      },
+      {
+        "id": "d562fe87",
+        "data": "2027-01-08",
+        "data_br": "08/01/2027",
+        "confronto": "Palmeiras x Cascavel-PR",
+        "horario_pre_jogo": "20:50",
+        "horario_jogo": "21:00",
+        "endpoint": "Copa SP",
+        "url_player": "https://www.r7.com/live/6b2a8484101a54d40e28382e/",
+        "embed": "<div\n  class=\"r7-player-wrap\"\n  style=\"position: relative; aspect-ratio: 16/9; width: 100%;\">\n  <div\n    class=\"r7-player-box\"\n    style=\"border-radius: 0.25rem; color: transparent; background: #f4f4f4;\">\n    <iframe\n      src=\"https://www.r7.com/live/6b2a8484101a54d40e28382e/\"\n      title=\"Player Ao Vivo R7\"\n      style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111;\"\n      allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\"\n      allowfullscreen\n      loading=\"lazy\"\n      referrerpolicy=\"strict-origin-when-cross-origin\"\n    ></iframe>\n  </div>\n</div>",
+        "pagina": "",
+        "status": "Próximo Jogo"
+      },
+      {
+        "id": "366bc78d",
+        "data": "2027-01-09",
+        "data_br": "09/01/2027",
+        "confronto": "Real Soccer-SP x Corinthians",
+        "horario_pre_jogo": "09:50",
+        "horario_jogo": "10:00",
+        "endpoint": "Copa SP",
+        "url_player": "https://www.r7.com/live/6b2a8484101a54d40e28382e/",
+        "embed": "<div\n  class=\"r7-player-wrap\"\n  style=\"position: relative; aspect-ratio: 16/9; width: 100%;\">\n  <div\n    class=\"r7-player-box\"\n    style=\"border-radius: 0.25rem; color: transparent; background: #f4f4f4;\">\n    <iframe\n      src=\"https://www.r7.com/live/6b2a8484101a54d40e28382e/\"\n      title=\"Player Ao Vivo R7\"\n      style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111;\"\n      allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\"\n      allowfullscreen\n      loading=\"lazy\"\n      referrerpolicy=\"strict-origin-when-cross-origin\"\n    ></iframe>\n  </div>\n</div>",
+        "pagina": "",
+        "status": "Próximo Jogo"
+      },
+      {
+        "id": "0aa25a9a",
+        "data": "2027-01-09",
+        "data_br": "09/01/2027",
+        "confronto": "Comercial-SP x Botafogo",
+        "horario_pre_jogo": "09:50",
+        "horario_jogo": "10:00",
+        "endpoint": "Copa SP 2",
+        "url_player": "https://www.r7.com/live/6b2a863d101a54d40e28382f/",
+        "embed": "<div\n  class=\"r7-player-wrap\"\n  style=\"position: relative; aspect-ratio: 16/9; width: 100%;\"\n>\n  <div\n    class=\"r7-player-box\"\n    style=\"border-radius: 0.25rem; color: transparent; background: #f4f4f4;\"\n  >\n    <iframe\n      src=\"https://www.r7.com/live/6b2a863d101a54d40e28382f/\"\n      title=\"Player Ao Vivo R7\"\n      style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111;\"\n      allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\"\n      allowfullscreen\n      loading=\"lazy\"\n      referrerpolicy=\"strict-origin-when-cross-origin\"\n    ></iframe>\n  </div>\n</div>",
+        "pagina": "",
+        "status": "Próximo Jogo"
+      },
+      {
+        "id": "41eb24da",
+        "data": "2027-01-10",
+        "data_br": "10/01/2027",
+        "confronto": "Grêmio São Carlense x São Paulo",
+        "horario_pre_jogo": "10:50",
+        "horario_jogo": "11:00",
+        "endpoint": "Copa SP",
+        "url_player": "https://www.r7.com/live/6b2a8484101a54d40e28382e/",
+        "embed": "<div\n  class=\"r7-player-wrap\"\n  style=\"position: relative; aspect-ratio: 16/9; width: 100%;\">\n  <div\n    class=\"r7-player-box\"\n    style=\"border-radius: 0.25rem; color: transparent; background: #f4f4f4;\">\n    <iframe\n      src=\"https://www.r7.com/live/6b2a8484101a54d40e28382e/\"\n      title=\"Player Ao Vivo R7\"\n      style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111;\"\n      allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\"\n      allowfullscreen\n      loading=\"lazy\"\n      referrerpolicy=\"strict-origin-when-cross-origin\"\n    ></iframe>\n  </div>\n</div>",
+        "pagina": "",
+        "status": "Próximo Jogo"
+      },
+      {
+        "id": "63bca58a",
+        "data": "2027-01-10",
+        "data_br": "10/01/2027",
+        "confronto": "Osasco Sporting x Fluminense",
+        "horario_pre_jogo": "10:50",
+        "horario_jogo": "11:00",
+        "endpoint": "Copa SP 2",
+        "url_player": "https://www.r7.com/live/6b2a863d101a54d40e28382f/",
+        "embed": "<div\n  class=\"r7-player-wrap\"\n  style=\"position: relative; aspect-ratio: 16/9; width: 100%;\"\n>\n  <div\n    class=\"r7-player-box\"\n    style=\"border-radius: 0.25rem; color: transparent; background: #f4f4f4;\"\n  >\n    <iframe\n      src=\"https://www.r7.com/live/6b2a863d101a54d40e28382f/\"\n      title=\"Player Ao Vivo R7\"\n      style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111;\"\n      allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\"\n      allowfullscreen\n      loading=\"lazy\"\n      referrerpolicy=\"strict-origin-when-cross-origin\"\n    ></iframe>\n  </div>\n</div>",
+        "pagina": "",
+        "status": "Próximo Jogo"
+      }
+    ],
+    "Paulistão 2027": [
+      {
+        "id": "bc7ac82e",
+        "data": "2027-01-09",
+        "data_br": "09/01/2027",
+        "confronto": "Capivariano x Palmeiras",
+        "horario_pre_jogo": "20:20",
+        "horario_jogo": "20:30",
+        "endpoint": "Paulistão 2027",
+        "url_player": "https://www.r7.com/live/6b2a8377101a54d40e28382d/",
+        "embed": "<div\n  class=\"r7-player-wrap\"\n  style=\"position: relative; aspect-ratio: 16/9; width: 100%;\"\n>\n  <div\n    class=\"r7-player-box\"\n    style=\"border-radius: 0.25rem; color: transparent; background: #f4f4f4;\"\n  >\n    <iframe\n      src=\"https://www.r7.com/live/6b2a8377101a54d40e28382d/\"\n      title=\"Player Ao Vivo R7\"\n      style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111;\"\n      allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\"\n      allowfullscreen\n      loading=\"lazy\"\n      referrerpolicy=\"strict-origin-when-cross-origin\"\n    ></iframe>\n  </div>\n</div>",
+        "pagina": "",
+        "status": "Próximo Jogo"
+      },
+      {
+        "id": "6a09c153",
+        "data": "2027-01-10",
+        "data_br": "10/01/2027",
+        "confronto": "São Paulo x Mirassol",
+        "horario_pre_jogo": "20:20",
+        "horario_jogo": "20:30",
+        "endpoint": "Paulistão 2027",
+        "url_player": "https://www.r7.com/live/6b2a8377101a54d40e28382d/",
+        "embed": "<div\n  class=\"r7-player-wrap\"\n  style=\"position: relative; aspect-ratio: 16/9; width: 100%;\"\n>\n  <div\n    class=\"r7-player-box\"\n    style=\"border-radius: 0.25rem; color: transparent; background: #f4f4f4;\"\n  >\n    <iframe\n      src=\"https://www.r7.com/live/6b2a8377101a54d40e28382d/\"\n      title=\"Player Ao Vivo R7\"\n      style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111;\"\n      allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\"\n      allowfullscreen\n      loading=\"lazy\"\n      referrerpolicy=\"strict-origin-when-cross-origin\"\n    ></iframe>\n  </div>\n</div>",
+        "pagina": "",
+        "status": "Próximo Jogo"
+      },
+      {
+        "id": "77b051e4",
+        "data": "2027-01-13",
+        "data_br": "13/01/2027",
+        "confronto": "Palmeiras x Santos",
+        "horario_pre_jogo": "19:20",
+        "horario_jogo": "19:30",
+        "endpoint": "Paulistão 2027",
+        "url_player": "https://www.r7.com/live/6b2a8377101a54d40e28382d/",
+        "embed": "<div\n  class=\"r7-player-wrap\"\n  style=\"position: relative; aspect-ratio: 16/9; width: 100%;\"\n>\n  <div\n    class=\"r7-player-box\"\n    style=\"border-radius: 0.25rem; color: transparent; background: #f4f4f4;\"\n  >\n    <iframe\n      src=\"https://www.r7.com/live/6b2a8377101a54d40e28382d/\"\n      title=\"Player Ao Vivo R7\"\n      style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111;\"\n      allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\"\n      allowfullscreen\n      loading=\"lazy\"\n      referrerpolicy=\"strict-origin-when-cross-origin\"\n    ></iframe>\n  </div>\n</div>",
+        "pagina": "",
+        "status": "Próximo Jogo"
+      },
+      {
+        "id": "21ad9427",
+        "data": "2027-01-14",
+        "data_br": "14/01/2027",
+        "confronto": "Noroeste x Corinthians",
+        "horario_pre_jogo": "19:20",
+        "horario_jogo": "19:30",
+        "endpoint": "Paulistão 2027",
+        "url_player": "https://www.r7.com/live/6b2a8377101a54d40e28382d/",
+        "embed": "<div\n  class=\"r7-player-wrap\"\n  style=\"position: relative; aspect-ratio: 16/9; width: 100%;\"\n>\n  <div\n    class=\"r7-player-box\"\n    style=\"border-radius: 0.25rem; color: transparent; background: #f4f4f4;\"\n  >\n    <iframe\n      src=\"https://www.r7.com/live/6b2a8377101a54d40e28382d/\"\n      title=\"Player Ao Vivo R7\"\n      style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111;\"\n      allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\"\n      allowfullscreen\n      loading=\"lazy\"\n      referrerpolicy=\"strict-origin-when-cross-origin\"\n    ></iframe>\n  </div>\n</div>",
+        "pagina": "",
+        "status": "Próximo Jogo"
+      }
+    ]
+  },
+  "campeonatos_meta": {
+    "Copinha SP 2027": {
+      "visivel": true
+    },
+    "Paulistão 2027": {
+      "visivel": true
+    }
+  },
+  "endpoints": {
+    "Copa SP": {
+      "url_player": "https://www.r7.com/live/6b2a8484101a54d40e28382e/",
+      "embed": "<div\n  class=\"r7-player-wrap\"\n  style=\"position: relative; aspect-ratio: 16/9; width: 100%;\">\n  <div\n    class=\"r7-player-box\"\n    style=\"border-radius: 0.25rem; color: transparent; background: #f4f4f4;\">\n    <iframe\n      src=\"https://www.r7.com/live/6b2a8484101a54d40e28382e/\"\n      title=\"Player Ao Vivo R7\"\n      style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111;\"\n      allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\"\n      allowfullscreen\n      loading=\"lazy\"\n      referrerpolicy=\"strict-origin-when-cross-origin\"\n    ></iframe>\n  </div>\n</div>"
+    },
+    "Copa SP 2": {
+      "url_player": "https://www.r7.com/live/6b2a863d101a54d40e28382f/",
+      "embed": "<div\n  class=\"r7-player-wrap\"\n  style=\"position: relative; aspect-ratio: 16/9; width: 100%;\"\n>\n  <div\n    class=\"r7-player-box\"\n    style=\"border-radius: 0.25rem; color: transparent; background: #f4f4f4;\"\n  >\n    <iframe\n      src=\"https://www.r7.com/live/6b2a863d101a54d40e28382f/\"\n      title=\"Player Ao Vivo R7\"\n      style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111;\"\n      allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\"\n      allowfullscreen\n      loading=\"lazy\"\n      referrerpolicy=\"strict-origin-when-cross-origin\"\n    ></iframe>\n  </div>\n</div>"
+    },
+    "Paulistão 2027": {
+      "url_player": "https://www.r7.com/live/6b2a8377101a54d40e28382d/",
+      "embed": "<div\n  class=\"r7-player-wrap\"\n  style=\"position: relative; aspect-ratio: 16/9; width: 100%;\"\n>\n  <div\n    class=\"r7-player-box\"\n    style=\"border-radius: 0.25rem; color: transparent; background: #f4f4f4;\"\n  >\n    <iframe\n      src=\"https://www.r7.com/live/6b2a8377101a54d40e28382d/\"\n      title=\"Player Ao Vivo R7\"\n      style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111;\"\n      allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\"\n      allowfullscreen\n      loading=\"lazy\"\n      referrerpolicy=\"strict-origin-when-cross-origin\"\n    ></iframe>\n  </div>\n</div>"
+    }
+  },
+  "status_list": [
+    "Próximo Jogo",
+    "Partida Realizada",
+    "Adiado"
+  ]
+}
