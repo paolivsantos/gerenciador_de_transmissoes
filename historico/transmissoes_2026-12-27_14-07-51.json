@@ -1,0 +1,15 @@
+{
+  "registrado_em": "27/12/2026 14:07:50",
+  "acao": "Criou campeonato 'Copa SP de Futebol Júnior 2027'",
+  "campeonatos": {
+    "Copa SP de Futebol Júnior 2027": []
+  },
+  "endpoints": {},
+  "status_list": [
+    "Próximo Jogo",
+    "Ao Vivo",
+    "Pré-Jogo",
+    "Partida Realizada",
+    "Adiado"
+  ]
+}
