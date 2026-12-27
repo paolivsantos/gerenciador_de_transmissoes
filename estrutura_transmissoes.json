@@ -1,5 +1,5 @@
 {
-    "atualizado_em": "27/12/2026 14:27:24",
+    "atualizado_em": "27/12/2026 14:40:18",
     "campeonatos": {
         "Copinha SP 2027": [
             {
@@ -9,7 +9,6 @@
                 "confronto": "Corinthians X Cerrado-GO",
                 "horario_pre_jogo": "10:50",
                 "horario_jogo": "11:00",
-                "horario_pos_jogo": "01:00",
                 "endpoint": "Copa SP",
                 "url_player": "https://www.r7.com/live/6b2a8484101a54d40e28382e/",
                 "embed": "<div\n  class=\"r7-player-wrap\"\n  style=\"position: relative; aspect-ratio: 16/9; width: 100%;\">\n  <div\n    class=\"r7-player-box\"\n    style=\"border-radius: 0.25rem; color: transparent; background: #f4f4f4;\">\n    <iframe\n      src=\"https://www.r7.com/live/6b2a8484101a54d40e28382e/\"\n      title=\"Player Ao Vivo R7\"\n      style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111;\"\n      allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\"\n      allowfullscreen\n      loading=\"lazy\"\n      referrerpolicy=\"strict-origin-when-cross-origin\"\n    ></iframe>\n  </div>\n</div>",
@@ -23,10 +22,22 @@
                 "confronto": "Vasco x Camaçariense-BA",
                 "horario_pre_jogo": "10:50",
                 "horario_jogo": "11:00",
-                "horario_pos_jogo": "18:00",
                 "endpoint": "Copa SP 2",
                 "url_player": "https://www.r7.com/live/6b2a863d101a54d40e28382f/",
                 "embed": "<div\n  class=\"r7-player-wrap\"\n  style=\"position: relative; aspect-ratio: 16/9; width: 100%;\"\n>\n  <div\n    class=\"r7-player-box\"\n    style=\"border-radius: 0.25rem; color: transparent; background: #f4f4f4;\"\n  >\n    <iframe\n      src=\"https://www.r7.com/live/6b2a863d101a54d40e28382f/\"\n      title=\"Player Ao Vivo R7\"\n      style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111;\"\n      allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\"\n      allowfullscreen\n      loading=\"lazy\"\n      referrerpolicy=\"strict-origin-when-cross-origin\"\n    ></iframe>\n  </div>\n</div>",
+                "pagina": "",
+                "status": "Próximo Jogo"
+            },
+            {
+                "id": "d3297c3a",
+                "data": "2027-01-05",
+                "data_br": "05/01/2027",
+                "confronto": "Cruzeiro x Treze-PB",
+                "horario_pre_jogo": "14:50",
+                "horario_jogo": "15:00",
+                "endpoint": "Copa SP",
+                "url_player": "https://www.r7.com/live/6b2a8484101a54d40e28382e/",
+                "embed": "<div\n  class=\"r7-player-wrap\"\n  style=\"position: relative; aspect-ratio: 16/9; width: 100%;\">\n  <div\n    class=\"r7-player-box\"\n    style=\"border-radius: 0.25rem; color: transparent; background: #f4f4f4;\">\n    <iframe\n      src=\"https://www.r7.com/live/6b2a8484101a54d40e28382e/\"\n      title=\"Player Ao Vivo R7\"\n      style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111;\"\n      allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\"\n      allowfullscreen\n      loading=\"lazy\"\n      referrerpolicy=\"strict-origin-when-cross-origin\"\n    ></iframe>\n  </div>\n</div>",
                 "pagina": "",
                 "status": "Próximo Jogo"
             }
@@ -61,6 +72,10 @@
         "Adiado"
     ],
     "historico": [
+        {
+            "data_hora": "27/12/2026 14:40:18",
+            "acao": "Adicionou jogo 'Cruzeiro x Treze-PB' em 'Copinha SP 2027'"
+        },
         {
             "data_hora": "27/12/2026 14:27:24",
             "acao": "Criou campeonato 'Paulistão 2027'"
