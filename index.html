@@ -75,6 +75,11 @@
             border-color: #4af626;
             background: rgba(19, 125, 0, 0.14);
         }
+        .highlight-card.is-isolated {
+            border-color: #4af626;
+            box-shadow: 0 0 0 1px rgba(74, 246, 38, 0.35);
+            background: rgba(19, 125, 0, 0.22);
+        }
         .highlight-camp {
             font-size: 0.73rem;
             text-transform: uppercase;
@@ -138,13 +143,25 @@
         }
         .filters-bar {
             background: #141414; border: 1px solid #222; border-radius: 6px;
-            padding: 12px 14px; margin-bottom: 22px; display: flex; flex-wrap: wrap; gap: 10px;
+            padding: 12px 14px; margin-bottom: 22px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
         }
         .filters-bar input, .filters-bar select {
             background: #0b0b0b; color: #fff; border: 1px solid #333;
             border-radius: 4px; padding: 8px 12px; font-size: 0.88rem;
         }
         .filters-bar input[type="text"] { flex: 1; min-width: 180px; }
+        .clear-focus-btn {
+            background: rgba(74, 246, 38, 0.14);
+            color: #4af626;
+            border: 1px solid #137d00;
+            border-radius: 4px;
+            padding: 8px 12px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .clear-focus-btn:hover { background: rgba(19, 125, 0, 0.28); }
         .game-block { margin-bottom: 28px; }
         .game-heading {
             display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
@@ -229,6 +246,7 @@
                 <input type="text" id="filtroBusca" placeholder="Buscar por confronto...">
                 <select id="filtroStatus"><option value="">Todos os status</option></select>
                 <input type="date" id="filtroData">
+                <button type="button" id="btnLimparFoco" class="clear-focus-btn" style="display:none;" onclick="limparIsolamento()">Mostrar todos do campeonato</button>
             </div>
             <div id="listaJogos"></div>
         </main>
@@ -237,8 +255,15 @@
         let dadosGlobais = { campeonatos: {}, campeonatos_meta: {}, status_list: [] };
         let campeonatoAtivo = null;
         let campeonatoDestaque = null;
+        let jogoIsolado = null;
 
         const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+        function chaveJogo(jogo) {
+            if (!jogo) return '';
+            if (jogo.id) return `id:${jogo.id}`;
+            return `fallback:${jogo.data || ''}|${jogo.horario_jogo || ''}|${jogo.confronto || ''}`;
+        }
 
         function chaveDataHoraJogo(jogo) {
             const dataStr = (jogo.data || '').trim();
@@ -348,21 +373,70 @@
                 const j = item.jogo;
                 const dataExib = j.data_br || j.data || '-';
                 const horaExib = j.horario_jogo ? ` às ${j.horario_jogo}` : '';
-                const selClass = item.campeonato === campeonatoAtivo ? ' is-selected' : '';
+                const chave = chaveJogo(j);
+                const isIsolated = Boolean(
+                    jogoIsolado &&
+                    jogoIsolado.campeonato === item.campeonato &&
+                    jogoIsolado.chave === chave
+                );
+                const selClass = isIsolated
+                    ? ' is-isolated'
+                    : (item.campeonato === campeonatoAtivo ? ' is-selected' : '');
+
                 return `
-                    <button type="button" class="highlight-card${selClass}" onclick="selecionarCampeonato('${esc(item.campeonato)}')">
+                    <button
+                        type="button"
+                        class="highlight-card${selClass}"
+                        data-camp="${esc(item.campeonato)}"
+                        data-key="${esc(chave)}"
+                        data-match="${esc(j.confronto || '')}"
+                        onclick="isolarDestaque(this)"
+                    >
                         <div class="highlight-camp">${esc(item.campeonato)}</div>
                         <div class="highlight-match">${esc(j.confronto || 'Confronto a definir')}</div>
                         <div class="highlight-meta">
                             <span>${esc(dataExib + horaExib)}</span>
-                            <span class="highlight-status">${esc(j.status || '')}</span>
+                            <span class="highlight-status">${isIsolated ? 'Isolado' : esc(j.status || '')}</span>
                         </div>
                     </button>
                 `;
             }).join('');
         }
 
+        function isolarDestaque(btn) {
+            const camp = btn.getAttribute('data-camp');
+            const chave = btn.getAttribute('data-key');
+            const confronto = btn.getAttribute('data-match') || '';
+
+            if (jogoIsolado && jogoIsolado.campeonato === camp && jogoIsolado.chave === chave) {
+                limparIsolamento();
+                return;
+            }
+
+            campeonatoAtivo = camp;
+            jogoIsolado = { campeonato: camp, chave, confronto };
+
+            document.getElementById('filtroBusca').value = confronto;
+            document.getElementById('filtroStatus').value = '';
+            document.getElementById('filtroData').value = '';
+
+            renderMenu();
+            document.querySelector('.content-area').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function limparIsolamento() {
+            jogoIsolado = null;
+            document.getElementById('filtroBusca').value = '';
+            document.getElementById('filtroStatus').value = '';
+            document.getElementById('filtroData').value = '';
+            renderMenu();
+        }
+
         function selecionarCampeonato(nome) {
+            if (jogoIsolado && jogoIsolado.campeonato !== nome) {
+                jogoIsolado = null;
+                document.getElementById('filtroBusca').value = '';
+            }
             campeonatoAtivo = nome;
             renderMenu();
         }
@@ -420,6 +494,10 @@
                 campeonatoAtivo = campeonatoMaisRecente || chaves[chaves.length - 1];
             }
 
+            if (jogoIsolado && jogoIsolado.campeonato !== campeonatoAtivo) {
+                jogoIsolado = null;
+            }
+
             renderDestaques(cards);
 
             chaves.forEach(nome => {
@@ -438,12 +516,22 @@
             const busca = document.getElementById('filtroBusca').value.toLowerCase().trim();
             const status = document.getElementById('filtroStatus').value;
             const dataF = document.getElementById('filtroData').value;
-            const jogos = (dadosGlobais.campeonatos[campeonatoAtivo] || []).filter(j => {
-                if (busca && !(j.confronto || '').toLowerCase().includes(busca)) return false;
-                if (status && j.status !== status) return false;
-                if (dataF && j.data !== dataF) return false;
+            const btnLimpar = document.getElementById('btnLimparFoco');
+
+            const jogosBase = dadosGlobais.campeonatos[campeonatoAtivo] || [];
+            const ativoIsolamento = Boolean(jogoIsolado && jogoIsolado.campeonato === campeonatoAtivo);
+            btnLimpar.style.display = ativoIsolamento ? 'inline-block' : 'none';
+
+            const jogos = jogosBase.filter(j => {
+                if (ativoIsolamento && chaveJogo(j) !== jogoIsolado.chave) return false;
+                if (!ativoIsolamento) {
+                    if (busca && !(j.confronto || '').toLowerCase().includes(busca)) return false;
+                    if (status && j.status !== status) return false;
+                    if (dataF && j.data !== dataF) return false;
+                }
                 return true;
             });
+
             const container = document.getElementById('listaJogos');
             if (!jogos.length) {
                 container.innerHTML = '<p class="empty-msg">Nenhum jogo encontrado.</p>';
@@ -516,9 +604,19 @@
             });
         }
 
-        document.getElementById('filtroBusca').addEventListener('input', renderJogos);
-        document.getElementById('filtroStatus').addEventListener('change', renderJogos);
-        document.getElementById('filtroData').addEventListener('change', renderJogos);
+        ['filtroBusca', 'filtroStatus', 'filtroData'].forEach(id => {
+            document.getElementById(id).addEventListener(id === 'filtroBusca' ? 'input' : 'change', () => {
+                jogoIsolado = null;
+                renderDestaques(calcularDestaques(
+                    Object.keys(dadosGlobais.campeonatos || {}).filter(nome => {
+                        const meta = dadosGlobais.campeonatos_meta || {};
+                        return meta[nome] ? meta[nome].visivel !== false : true;
+                    })
+                ).cards);
+                renderJogos();
+            });
+        });
+
         carregarDados();
     </script>
 </body>
