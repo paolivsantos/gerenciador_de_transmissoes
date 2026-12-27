@@ -259,8 +259,8 @@
             return `${y}-${m}-${d}T${hh}:${mm}`;
         }
 
-        function proximoJogoDoCampeonato(jogos) {
-            if (!Array.isArray(jogos) || !jogos.length) return null;
+        function proximosJogosDoCampeonato(jogos) {
+            if (!Array.isArray(jogos) || !jogos.length) return [];
             const agoraChave = hojeChaveLocal();
 
             const ordenados = jogos
@@ -268,12 +268,20 @@
                 .filter(item => item.chave !== null)
                 .sort((a, b) => a.chave.localeCompare(b.chave));
 
-            if (!ordenados.length) return jogos[0];
+            if (!ordenados.length) return [jogos[0]];
 
             const futuros = ordenados.filter(item => item.chave >= agoraChave);
-            if (futuros.length) return futuros[0].jogo;
+            if (futuros.length) {
+                const proximaData = futuros[0].jogo.data;
+                return futuros
+                    .filter(item => item.jogo.data === proximaData)
+                    .map(item => item.jogo);
+            }
 
-            return ordenados[ordenados.length - 1].jogo;
+            const ultimaData = ordenados[ordenados.length - 1].jogo.data;
+            return ordenados
+                .filter(item => item.jogo.data === ultimaData)
+                .map(item => item.jogo);
         }
 
         function calcularDestaques(chavesVisiveis) {
@@ -285,36 +293,38 @@
 
             chavesVisiveis.forEach(nome => {
                 const jogos = dadosGlobais.campeonatos[nome] || [];
-                const prox = proximoJogoDoCampeonato(jogos);
-                if (!prox) return;
+                const proximos = proximosJogosDoCampeonato(jogos);
+                if (!proximos.length) return;
 
-                const chave = chaveDataHoraJogo(prox);
-                const ehFuturo = chave !== null && chave >= agoraChave;
+                proximos.forEach(prox => {
+                    const chave = chaveDataHoraJogo(prox);
+                    const ehFuturo = chave !== null && chave >= agoraChave;
 
-                cards.push({
-                    campeonato: nome,
-                    jogo: prox,
-                    chave: chave || '9999-99-99T99:99',
-                    ehFuturo,
-                });
+                    cards.push({
+                        campeonato: nome,
+                        jogo: prox,
+                        chave: chave || '9999-99-99T99:99',
+                        ehFuturo,
+                    });
 
-                if (chave !== null) {
-                    if (melhorChave === null) {
-                        melhorCamp = nome;
-                        melhorChave = chave;
-                        melhorEhFuturo = ehFuturo;
-                    } else if (ehFuturo && !melhorEhFuturo) {
-                        melhorCamp = nome;
-                        melhorChave = chave;
-                        melhorEhFuturo = true;
-                    } else if (ehFuturo === melhorEhFuturo) {
-                        const cmp = chave.localeCompare(melhorChave);
-                        if (ehFuturo ? cmp < 0 : cmp > 0) {
+                    if (chave !== null) {
+                        if (melhorChave === null) {
                             melhorCamp = nome;
                             melhorChave = chave;
+                            melhorEhFuturo = ehFuturo;
+                        } else if (ehFuturo && !melhorEhFuturo) {
+                            melhorCamp = nome;
+                            melhorChave = chave;
+                            melhorEhFuturo = true;
+                        } else if (ehFuturo === melhorEhFuturo) {
+                            const cmp = chave.localeCompare(melhorChave);
+                            if (ehFuturo ? cmp < 0 : cmp > 0) {
+                                melhorCamp = nome;
+                                melhorChave = chave;
+                            }
                         }
                     }
-                }
+                });
             });
 
             cards.sort((a, b) => {
