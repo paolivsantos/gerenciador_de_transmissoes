@@ -1,5 +1,5 @@
 {
-    "atualizado_em": "27/12/2026 15:25:21",
+    "atualizado_em": "27/12/2026 18:14:15",
     "campeonatos": {
         "Copinha SP 2027": [
             {
@@ -294,6 +294,10 @@
         "Adiado"
     ],
     "historico": [
+        {
+            "data_hora": "27/12/2026 18:14:15",
+            "acao": "Atualizou jogo 'Capivariano x Palmeiras' em 'Paulistão 2027'"
+        },
         {
             "data_hora": "27/12/2026 15:25:21",
             "acao": "Atualizou jogo 'Cruzeiro x Treze-PB' em 'Copinha SP 2027'"
