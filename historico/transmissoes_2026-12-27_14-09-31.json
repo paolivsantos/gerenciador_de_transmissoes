@@ -1,0 +1,28 @@
+{
+  "registrado_em": "27/12/2026 14:09:30",
+  "acao": "Adicionou jogo 'Corinthians X Cerrado-GO' em 'Copa SP de Futebol Júnior 2027'",
+  "campeonatos": {
+    "Copa SP de Futebol Júnior 2027": [
+      {
+        "data": "2026-12-27",
+        "data_br": "27/12/2026",
+        "confronto": "Corinthians X Cerrado-GO",
+        "horario_pre_jogo": "15:30",
+        "horario_jogo": "16:00",
+        "endpoint": "",
+        "url_player": "",
+        "embed": "",
+        "pagina": "https://esportes.r7.com/futebol/copa-sao-paulo/lance-a-lance/corinthians-x-cerrado-go-03012027/",
+        "status": "Próximo Jogo"
+      }
+    ]
+  },
+  "endpoints": {},
+  "status_list": [
+    "Próximo Jogo",
+    "Ao Vivo",
+    "Pré-Jogo",
+    "Partida Realizada",
+    "Adiado"
+  ]
+}
