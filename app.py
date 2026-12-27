@@ -190,8 +190,11 @@ if "ultimo_campeonato_ativo" not in st.session_state:
     chaves = list(st.session_state["dados_transmissao"]["campeonatos"].keys())
     st.session_state["ultimo_campeonato_ativo"] = chaves[-1] if chaves else None
 
+if "campeonato_confirmado" not in st.session_state:
+    st.session_state["campeonato_confirmado"] = None
 
-def aplicar_e_sintonizar(novos_dados, ultimo_ativo=None, acao="Atualização"):
+
+def aplicar_e_sintonizar(novos_dados, ultimo_ativo=None, acao="Atualização", confirmar_ativo=False):
     agora_str = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
     novos_dados = normalizar_estrutura(novos_dados)
     novos_dados["atualizado_em"] = agora_str
@@ -203,6 +206,8 @@ def aplicar_e_sintonizar(novos_dados, ultimo_ativo=None, acao="Atualização"):
         st.session_state["dados_transmissao"] = novos_dados
         if ultimo_ativo is not None:
             st.session_state["ultimo_campeonato_ativo"] = ultimo_ativo
+            if confirmar_ativo:
+                st.session_state["campeonato_confirmado"] = ultimo_ativo
         st.toast("Alteração salva e sincronizada no GitHub!", icon="🚀")
         st.rerun()
 
@@ -231,6 +236,8 @@ if st.sidebar.button("🔄 Recarregar do GitHub", use_container_width=True):
     else:
         st.session_state["erro_inicializacao"] = None
         st.session_state["dados_transmissao"] = normalizar_estrutura(dados_git)
+        if st.session_state.get("campeonato_confirmado") not in st.session_state["dados_transmissao"]["campeonatos"]:
+            st.session_state["campeonato_confirmado"] = None
         st.toast("Dados recarregados do GitHub!", icon="🔄")
         st.rerun()
 
@@ -370,241 +377,297 @@ with aba_jogos:
                 novos_dados = json.loads(json.dumps(dados))
                 novos_dados["campeonatos"][nome_limpo] = []
                 novos_dados["campeonatos_meta"][nome_limpo] = {"visivel": True}
-                aplicar_e_sintonizar(novos_dados, nome_limpo, acao=f"Criou campeonato '{nome_limpo}'")
+                aplicar_e_sintonizar(
+                    novos_dados,
+                    nome_limpo,
+                    acao=f"Criou campeonato '{nome_limpo}'",
+                    confirmar_ativo=True,
+                )
 
     chaves_camp = list(campeonatos.keys())
     if not chaves_camp:
         st.info("Nenhum campeonato cadastrado ainda. Crie um acima para começar.")
     else:
         st.divider()
+        st.markdown("### Passo 1 — Escolha e confirme o campeonato")
+
         default_idx = 0
-        if st.session_state["ultimo_campeonato_ativo"] in chaves_camp:
-            default_idx = chaves_camp.index(st.session_state["ultimo_campeonato_ativo"])
+        candidato_inicial = st.session_state.get("campeonato_confirmado") or st.session_state.get("ultimo_campeonato_ativo")
+        if candidato_inicial in chaves_camp:
+            default_idx = chaves_camp.index(candidato_inicial)
 
         format_camp = lambda k: f"👁️ {k}" if campeonatos_meta.get(k, {}).get("visivel", True) else f"🙈 {k} (Oculto)"
-        camp_sel = st.selectbox(
-            "Selecione o Campeonato para gerenciar:",
-            chaves_camp,
-            index=default_idx,
-            format_func=format_camp,
-        )
-        st.session_state["ultimo_campeonato_ativo"] = camp_sel
-        idx_camp = chaves_camp.index(camp_sel)
-        esta_visivel = campeonatos_meta.get(camp_sel, {}).get("visivel", True)
 
-        with st.expander(f"🛠️ Configurações de '{camp_sel}'", expanded=False):
-            col_vis, col_A, col_B, col_C = st.columns([1.4, 2, 1, 1], vertical_alignment="bottom")
-            with col_vis:
-                novo_vis = st.toggle("Exibir no front-end", value=esta_visivel, key=f"vis_{camp_sel}")
-                if novo_vis != esta_visivel:
-                    novos_dados = json.loads(json.dumps(dados))
-                    novos_dados["campeonatos_meta"].setdefault(camp_sel, {})["visivel"] = novo_vis
-                    acao_txt = "Exibiu" if novo_vis else "Ocultou"
-                    aplicar_e_sintonizar(novos_dados, camp_sel, acao=f"{acao_txt} campeonato '{camp_sel}'")
-
-            with col_A:
-                rename_camp = st.text_input("Renomear campeonato:", value=camp_sel, key=f"ren_{camp_sel}")
-                if st.button("✏️ Renomear", key=f"btn_ren_{camp_sel}", use_container_width=True):
-                    novo_n = rename_camp.strip()
-                    if novo_n and novo_n != camp_sel:
-                        if novo_n in campeonatos:
-                            st.error("Já existe um campeonato com esse nome.")
-                        else:
-                            novos_dados = json.loads(json.dumps(dados))
-                            novos_dados["campeonatos"] = {
-                                (novo_n if k == camp_sel else k): v
-                                for k, v in novos_dados["campeonatos"].items()
-                            }
-                            meta_antiga = novos_dados["campeonatos_meta"].pop(camp_sel, {"visivel": True})
-                            novos_dados["campeonatos_meta"][novo_n] = meta_antiga
-                            aplicar_e_sintonizar(
-                                novos_dados, novo_n, acao=f"Renomeou campeonato '{camp_sel}' para '{novo_n}'"
-                            )
-
-            with col_B:
-                st.write("Ordem:")
-                cs1, cs2 = st.columns(2)
-                with cs1:
-                    if idx_camp > 0 and st.button("⬆️", key=f"up_c_{camp_sel}", use_container_width=True):
-                        novos_dados = json.loads(json.dumps(dados))
-                        ch = list(novos_dados["campeonatos"].keys())
-                        ch[idx_camp], ch[idx_camp - 1] = ch[idx_camp - 1], ch[idx_camp]
-                        novos_dados["campeonatos"] = {k: novos_dados["campeonatos"][k] for k in ch}
-                        aplicar_e_sintonizar(novos_dados, camp_sel, acao=f"Reordenou campeonato '{camp_sel}'")
-                with cs2:
-                    if idx_camp < len(chaves_camp) - 1 and st.button("⬇️", key=f"down_c_{camp_sel}", use_container_width=True):
-                        novos_dados = json.loads(json.dumps(dados))
-                        ch = list(novos_dados["campeonatos"].keys())
-                        ch[idx_camp], ch[idx_camp + 1] = ch[idx_camp + 1], ch[idx_camp]
-                        novos_dados["campeonatos"] = {k: novos_dados["campeonatos"][k] for k in ch}
-                        aplicar_e_sintonizar(novos_dados, camp_sel, acao=f"Reordenou campeonato '{camp_sel}'")
-
-            with col_C:
-                if st.button("🗑️ Excluir", key=f"del_c_{camp_sel}", use_container_width=True):
-                    novos_dados = json.loads(json.dumps(dados))
-                    del novos_dados["campeonatos"][camp_sel]
-                    novos_dados["campeonatos_meta"].pop(camp_sel, None)
-                    restantes = list(novos_dados["campeonatos"].keys())
-                    aplicar_e_sintonizar(
-                        novos_dados,
-                        restantes[-1] if restantes else None,
-                        acao=f"Excluiu campeonato '{camp_sel}'",
-                    )
-
-        # Cadastro de NOVO jogo (sem Pós-Jogo)
-        st.markdown(f"### ➕ Adicionar Novo Jogo em **{camp_sel}**")
-        if not endpoints:
-            st.warning("⚠️ Cadastre um **Endpoint** na aba *1️⃣ Endpoints* para vincular URL e Embed automaticamente.")
-
-        with st.container(border=True):
-            c_data, c_pre, c_hora, c_status = st.columns([1.3, 1, 1, 1.4])
-            with c_data:
-                jogo_data = st.date_input("📅 Data do Jogo", value=date.today(), format="DD/MM/YYYY", key="j_data")
-            with c_pre:
-                jogo_pre = st.time_input("🕒 Pré-Jogo", value=time(15, 30), key="j_pre")
-            with c_hora:
-                jogo_hora = st.time_input("⚽ Jogo", value=time(16, 0), key="j_hora")
-            with c_status:
-                jogo_status = st.selectbox("🏷️ Status", status_list if status_list else ["Próximo Jogo"], key="j_status")
-
-            c_conf, c_pag = st.columns([1.5, 2])
-            with c_conf:
-                jogo_confronto = st.text_input("⚔️ Confronto (Time A x Time B)", placeholder="Ex: Corinthians x Cerrado-GO", key="j_conf")
-            with c_pag:
-                jogo_pagina = st.text_input("🔗 Página (URL para os usuários)", placeholder="https://esportes.r7.com/...", key="j_pag")
-
-            opcoes_endpoint = list(endpoints.keys()) if endpoints else []
-            jogo_endpoint = st.selectbox(
-                "📡 Endpoint (preenche URL do player e Embed automaticamente)",
-                opcoes_endpoint if opcoes_endpoint else ["Nenhum cadastrado"],
-                key="j_end",
+        col_sel, col_conf_btn = st.columns([3, 1.2], vertical_alignment="bottom")
+        with col_sel:
+            camp_sel = st.selectbox(
+                "Campeonato alvo:",
+                chaves_camp,
+                index=default_idx,
+                format_func=format_camp,
+                key="selectbox_camp_alvo",
             )
+        with col_conf_btn:
+            if st.button("✅ Confirmar Campeonato", type="primary", use_container_width=True):
+                st.session_state["campeonato_confirmado"] = camp_sel
+                st.session_state["ultimo_campeonato_ativo"] = camp_sel
+                st.rerun()
 
-            url_auto = endpoints[jogo_endpoint].get("url_player", "") if opcoes_endpoint and jogo_endpoint in endpoints else ""
-            embed_auto = endpoints[jogo_endpoint].get("embed", "") if opcoes_endpoint and jogo_endpoint in endpoints else ""
-            if opcoes_endpoint:
-                st.caption(f"**URL do Player vinculada:** `{url_auto or 'Não definida'}`")
+        camp_confirmado = st.session_state.get("campeonato_confirmado")
+        if camp_confirmado not in chaves_camp:
+            camp_confirmado = None
+            st.session_state["campeonato_confirmado"] = None
 
-            if st.button("➕ Adicionar Jogo", type="primary", use_container_width=True):
-                if not jogo_confronto.strip():
-                    st.error("Informe o confronto (Time A x Time B).")
-                else:
-                    novo_jogo = {
-                        "id": str(uuid.uuid4())[:8],
-                        "data": jogo_data.strftime("%Y-%m-%d"),
-                        "data_br": jogo_data.strftime("%d/%m/%Y"),
-                        "confronto": jogo_confronto.strip(),
-                        "horario_pre_jogo": jogo_pre.strftime("%H:%M"),
-                        "horario_jogo": jogo_hora.strftime("%H:%M"),
-                        "endpoint": jogo_endpoint if opcoes_endpoint else "",
-                        "url_player": url_auto,
-                        "embed": embed_auto,
-                        "pagina": jogo_pagina.strip(),
-                        "status": jogo_status,
-                    }
-                    novos_dados = json.loads(json.dumps(dados))
-                    novos_dados["campeonatos"][camp_sel].append(novo_jogo)
-                    novos_dados["campeonatos"][camp_sel].sort(
-                        key=lambda x: (x.get("data", ""), x.get("horario_jogo", ""))
-                    )
-                    aplicar_e_sintonizar(
-                        novos_dados,
-                        camp_sel,
-                        acao=f"Adicionou jogo '{jogo_confronto.strip()}' em '{camp_sel}'",
-                    )
+        esta_confirmado = camp_confirmado == camp_sel
+        qtd_jogos_sel = len(campeonatos.get(camp_sel, []))
+        vis_sel = "Visível no front-end" if campeonatos_meta.get(camp_sel, {}).get("visivel", True) else "Oculto no front-end"
 
-        # Listagem e EDIÇÃO IN-PLACE (sem duplicar e sem Pós-Jogo)
-        jogos_lista = campeonatos[camp_sel]
-        st.markdown(f"### 📋 Jogos Cadastrados ({len(jogos_lista)})")
-        if not jogos_lista:
-            st.info("Nenhum jogo cadastrado neste campeonato ainda.")
+        if not esta_confirmado:
+            st.warning(
+                f"Confirme o campeonato **{camp_sel}** ({qtd_jogos_sel} jogos • {vis_sel}) "
+                "para liberar o cadastro e a edição de jogos. Isso evita lançar partidas no campeonato errado."
+            )
         else:
-            for i, j in enumerate(jogos_lista):
-                j_id = j.get("id", f"idx_{i}")
-                titulo_exp = (
-                    f"{j.get('data_br', j.get('data', ''))} | {j.get('horario_jogo', '')} — "
-                    f"{j.get('confronto', '')}  [{j.get('status', '')}]"
+            st.success(f"Campeonato confirmado: **{camp_sel}** ({qtd_jogos_sel} jogos • {vis_sel})")
+
+            idx_camp = chaves_camp.index(camp_sel)
+            esta_visivel = campeonatos_meta.get(camp_sel, {}).get("visivel", True)
+
+            with st.expander(f"🛠️ Configurações de '{camp_sel}'", expanded=False):
+                col_vis, col_A, col_B, col_C = st.columns([1.4, 2, 1, 1], vertical_alignment="bottom")
+                with col_vis:
+                    novo_vis = st.toggle("Exibir no front-end", value=esta_visivel, key=f"vis_{camp_sel}")
+                    if novo_vis != esta_visivel:
+                        novos_dados = json.loads(json.dumps(dados))
+                        novos_dados["campeonatos_meta"].setdefault(camp_sel, {})["visivel"] = novo_vis
+                        acao_txt = "Exibiu" if novo_vis else "Ocultou"
+                        aplicar_e_sintonizar(
+                            novos_dados,
+                            camp_sel,
+                            acao=f"{acao_txt} campeonato '{camp_sel}'",
+                            confirmar_ativo=True,
+                        )
+
+                with col_A:
+                    rename_camp = st.text_input("Renomear campeonato:", value=camp_sel, key=f"ren_{camp_sel}")
+                    if st.button("✏️ Renomear", key=f"btn_ren_{camp_sel}", use_container_width=True):
+                        novo_n = rename_camp.strip()
+                        if novo_n and novo_n != camp_sel:
+                            if novo_n in campeonatos:
+                                st.error("Já existe um campeonato com esse nome.")
+                            else:
+                                novos_dados = json.loads(json.dumps(dados))
+                                novos_dados["campeonatos"] = {
+                                    (novo_n if k == camp_sel else k): v
+                                    for k, v in novos_dados["campeonatos"].items()
+                                }
+                                meta_antiga = novos_dados["campeonatos_meta"].pop(camp_sel, {"visivel": True})
+                                novos_dados["campeonatos_meta"][novo_n] = meta_antiga
+                                aplicar_e_sintonizar(
+                                    novos_dados,
+                                    novo_n,
+                                    acao=f"Renomeou campeonato '{camp_sel}' para '{novo_n}'",
+                                    confirmar_ativo=True,
+                                )
+
+                with col_B:
+                    st.write("Ordem:")
+                    cs1, cs2 = st.columns(2)
+                    with cs1:
+                        if idx_camp > 0 and st.button("⬆️", key=f"up_c_{camp_sel}", use_container_width=True):
+                            novos_dados = json.loads(json.dumps(dados))
+                            ch = list(novos_dados["campeonatos"].keys())
+                            ch[idx_camp], ch[idx_camp - 1] = ch[idx_camp - 1], ch[idx_camp]
+                            novos_dados["campeonatos"] = {k: novos_dados["campeonatos"][k] for k in ch}
+                            aplicar_e_sintonizar(
+                                novos_dados,
+                                camp_sel,
+                                acao=f"Reordenou campeonato '{camp_sel}'",
+                                confirmar_ativo=True,
+                            )
+                    with cs2:
+                        if idx_camp < len(chaves_camp) - 1 and st.button("⬇️", key=f"down_c_{camp_sel}", use_container_width=True):
+                            novos_dados = json.loads(json.dumps(dados))
+                            ch = list(novos_dados["campeonatos"].keys())
+                            ch[idx_camp], ch[idx_camp + 1] = ch[idx_camp + 1], ch[idx_camp]
+                            novos_dados["campeonatos"] = {k: novos_dados["campeonatos"][k] for k in ch}
+                            aplicar_e_sintonizar(
+                                novos_dados,
+                                camp_sel,
+                                acao=f"Reordenou campeonato '{camp_sel}'",
+                                confirmar_ativo=True,
+                            )
+
+                with col_C:
+                    if st.button("🗑️ Excluir", key=f"del_c_{camp_sel}", use_container_width=True):
+                        novos_dados = json.loads(json.dumps(dados))
+                        del novos_dados["campeonatos"][camp_sel]
+                        novos_dados["campeonatos_meta"].pop(camp_sel, None)
+                        restantes = list(novos_dados["campeonatos"].keys())
+                        st.session_state["campeonato_confirmado"] = None
+                        aplicar_e_sintonizar(
+                            novos_dados,
+                            restantes[-1] if restantes else None,
+                            acao=f"Excluiu campeonato '{camp_sel}'",
+                        )
+
+            # Passo 2: Cadastro de NOVO jogo (somente após confirmar)
+            st.markdown(f"### Passo 2 — Adicionar Novo Jogo em **{camp_sel}**")
+            if not endpoints:
+                st.warning("⚠️ Cadastre um **Endpoint** na aba *1️⃣ Endpoints* para vincular URL e Embed automaticamente.")
+
+            with st.container(border=True):
+                c_data, c_pre, c_hora, c_status = st.columns([1.3, 1, 1, 1.4])
+                with c_data:
+                    jogo_data = st.date_input("📅 Data do Jogo", value=date.today(), format="DD/MM/YYYY", key="j_data")
+                with c_pre:
+                    jogo_pre = st.time_input("🕒 Pré-Jogo", value=time(15, 30), key="j_pre")
+                with c_hora:
+                    jogo_hora = st.time_input("⚽ Jogo", value=time(16, 0), key="j_hora")
+                with c_status:
+                    jogo_status = st.selectbox("🏷️ Status", status_list if status_list else ["Próximo Jogo"], key="j_status")
+
+                c_conf, c_pag = st.columns([1.5, 2])
+                with c_conf:
+                    jogo_confronto = st.text_input("⚔️ Confronto (Time A x Time B)", placeholder="Ex: Corinthians x Cerrado-GO", key="j_conf")
+                with c_pag:
+                    jogo_pagina = st.text_input("🔗 Página (URL para os usuários)", placeholder="https://esportes.r7.com/...", key="j_pag")
+
+                opcoes_endpoint = list(endpoints.keys()) if endpoints else []
+                jogo_endpoint = st.selectbox(
+                    "📡 Endpoint (preenche URL do player e Embed automaticamente)",
+                    opcoes_endpoint if opcoes_endpoint else ["Nenhum cadastrado"],
+                    key="j_end",
                 )
-                with st.expander(titulo_exp, expanded=False):
-                    e_data, e_pre, e_hora, e_status = st.columns([1.3, 1, 1, 1.4])
-                    with e_data:
-                        ed_data = st.date_input(
-                            "📅 Data",
-                            value=_parse_date_str(j.get("data")),
-                            format="DD/MM/YYYY",
-                            key=f"ed_data_{j_id}",
-                        )
-                    with e_pre:
-                        ed_pre = st.time_input(
-                            "🕒 Pré-Jogo",
-                            value=_parse_time_str(j.get("horario_pre_jogo"), time(15, 30)),
-                            key=f"ed_pre_{j_id}",
-                        )
-                    with e_hora:
-                        ed_hora = st.time_input(
-                            "⚽ Jogo",
-                            value=_parse_time_str(j.get("horario_jogo"), time(16, 0)),
-                            key=f"ed_hora_{j_id}",
-                        )
-                    with e_status:
-                        idx_st = status_list.index(j.get("status")) if j.get("status") in status_list else 0
-                        ed_status = st.selectbox("🏷️ Status", status_list, index=idx_st, key=f"ed_st_{j_id}")
 
-                    e_conf, e_pag = st.columns([1.5, 2])
-                    with e_conf:
-                        ed_conf = st.text_input("⚔️ Confronto", value=j.get("confronto", ""), key=f"ed_conf_{j_id}")
-                    with e_pag:
-                        ed_pag = st.text_input("🔗 Página", value=j.get("pagina", ""), key=f"ed_pag_{j_id}")
+                url_auto = endpoints[jogo_endpoint].get("url_player", "") if opcoes_endpoint and jogo_endpoint in endpoints else ""
+                embed_auto = endpoints[jogo_endpoint].get("embed", "") if opcoes_endpoint and jogo_endpoint in endpoints else ""
+                if opcoes_endpoint:
+                    st.caption(f"**URL do Player vinculada:** `{url_auto or 'Não definida'}`")
 
-                    op_ep = list(endpoints.keys()) if endpoints else []
-                    if op_ep:
-                        idx_ep = op_ep.index(j.get("endpoint")) if j.get("endpoint") in op_ep else 0
-                        ed_ep = st.selectbox("📡 Endpoint", op_ep, index=idx_ep, key=f"ed_ep_{j_id}")
-                        ed_url = endpoints[ed_ep].get("url_player", "")
-                        ed_emb = endpoints[ed_ep].get("embed", "")
+                if st.button("➕ Adicionar Jogo", type="primary", use_container_width=True):
+                    if not jogo_confronto.strip():
+                        st.error("Informe o confronto (Time A x Time B).")
                     else:
-                        ed_ep = j.get("endpoint", "")
-                        ed_url = j.get("url_player", "")
-                        ed_emb = j.get("embed", "")
+                        novo_jogo = {
+                            "id": str(uuid.uuid4())[:8],
+                            "data": jogo_data.strftime("%Y-%m-%d"),
+                            "data_br": jogo_data.strftime("%d/%m/%Y"),
+                            "confronto": jogo_confronto.strip(),
+                            "horario_pre_jogo": jogo_pre.strftime("%H:%M"),
+                            "horario_jogo": jogo_hora.strftime("%H:%M"),
+                            "endpoint": jogo_endpoint if opcoes_endpoint else "",
+                            "url_player": url_auto,
+                            "embed": embed_auto,
+                            "pagina": jogo_pagina.strip(),
+                            "status": jogo_status,
+                        }
+                        novos_dados = json.loads(json.dumps(dados))
+                        novos_dados["campeonatos"][camp_sel].append(novo_jogo)
+                        novos_dados["campeonatos"][camp_sel].sort(
+                            key=lambda x: (x.get("data", ""), x.get("horario_jogo", ""))
+                        )
+                        aplicar_e_sintonizar(
+                            novos_dados,
+                            camp_sel,
+                            acao=f"Adicionou jogo '{jogo_confronto.strip()}' em '{camp_sel}'",
+                            confirmar_ativo=True,
+                        )
 
-                    col_b1, col_b2 = st.columns([2, 1])
-                    with col_b1:
-                        if st.button("💾 Salvar Alterações (Atualizar este jogo)", key=f"save_j_{j_id}", type="primary", use_container_width=True):
-                            novos_dados = json.loads(json.dumps(dados))
-                            alvo = novos_dados["campeonatos"][camp_sel]
-                            for idx_item, item in enumerate(alvo):
-                                if item.get("id") == j_id:
-                                    alvo[idx_item] = {
-                                        "id": j_id,
-                                        "data": ed_data.strftime("%Y-%m-%d"),
-                                        "data_br": ed_data.strftime("%d/%m/%Y"),
-                                        "confronto": ed_conf.strip(),
-                                        "horario_pre_jogo": ed_pre.strftime("%H:%M"),
-                                        "horario_jogo": ed_hora.strftime("%H:%M"),
-                                        "endpoint": ed_ep,
-                                        "url_player": ed_url,
-                                        "embed": ed_emb,
-                                        "pagina": ed_pag.strip(),
-                                        "status": ed_status,
-                                    }
-                                    break
-                            alvo.sort(key=lambda x: (x.get("data", ""), x.get("horario_jogo", "")))
-                            aplicar_e_sintonizar(
-                                novos_dados,
-                                camp_sel,
-                                acao=f"Atualizou jogo '{ed_conf.strip()}' em '{camp_sel}'",
+            # Listagem e EDIÇÃO IN-PLACE
+            jogos_lista = campeonatos[camp_sel]
+            st.markdown(f"### 📋 Jogos Cadastrados em **{camp_sel}** ({len(jogos_lista)})")
+            if not jogos_lista:
+                st.info("Nenhum jogo cadastrado neste campeonato ainda.")
+            else:
+                for i, j in enumerate(jogos_lista):
+                    j_id = j.get("id", f"idx_{i}")
+                    titulo_exp = (
+                        f"{j.get('data_br', j.get('data', ''))} | {j.get('horario_jogo', '')} — "
+                        f"{j.get('confronto', '')}  [{j.get('status', '')}]"
+                    )
+                    with st.expander(titulo_exp, expanded=False):
+                        e_data, e_pre, e_hora, e_status = st.columns([1.3, 1, 1, 1.4])
+                        with e_data:
+                            ed_data = st.date_input(
+                                "📅 Data",
+                                value=_parse_date_str(j.get("data")),
+                                format="DD/MM/YYYY",
+                                key=f"ed_data_{j_id}",
                             )
-                    with col_b2:
-                        if st.button("🗑️ Excluir", key=f"del_j_{j_id}", use_container_width=True):
-                            novos_dados = json.loads(json.dumps(dados))
-                            novos_dados["campeonatos"][camp_sel] = [
-                                item for item in novos_dados["campeonatos"][camp_sel] if item.get("id") != j_id
-                            ]
-                            aplicar_e_sintonizar(
-                                novos_dados,
-                                camp_sel,
-                                acao=f"Removeu jogo '{j.get('confronto', '')}' de '{camp_sel}'",
+                        with e_pre:
+                            ed_pre = st.time_input(
+                                "🕒 Pré-Jogo",
+                                value=_parse_time_str(j.get("horario_pre_jogo"), time(15, 30)),
+                                key=f"ed_pre_{j_id}",
                             )
+                        with e_hora:
+                            ed_hora = st.time_input(
+                                "⚽ Jogo",
+                                value=_parse_time_str(j.get("horario_jogo"), time(16, 0)),
+                                key=f"ed_hora_{j_id}",
+                            )
+                        with e_status:
+                            idx_st = status_list.index(j.get("status")) if j.get("status") in status_list else 0
+                            ed_status = st.selectbox("🏷️ Status", status_list, index=idx_st, key=f"ed_st_{j_id}")
+
+                        e_conf, e_pag = st.columns([1.5, 2])
+                        with e_conf:
+                            ed_conf = st.text_input("⚔️ Confronto", value=j.get("confronto", ""), key=f"ed_conf_{j_id}")
+                        with e_pag:
+                            ed_pag = st.text_input("🔗 Página", value=j.get("pagina", ""), key=f"ed_pag_{j_id}")
+
+                        op_ep = list(endpoints.keys()) if endpoints else []
+                        if op_ep:
+                            idx_ep = op_ep.index(j.get("endpoint")) if j.get("endpoint") in op_ep else 0
+                            ed_ep = st.selectbox("📡 Endpoint", op_ep, index=idx_ep, key=f"ed_ep_{j_id}")
+                            ed_url = endpoints[ed_ep].get("url_player", "")
+                            ed_emb = endpoints[ed_ep].get("embed", "")
+                        else:
+                            ed_ep = j.get("endpoint", "")
+                            ed_url = j.get("url_player", "")
+                            ed_emb = j.get("embed", "")
+
+                        col_b1, col_b2 = st.columns([2, 1])
+                        with col_b1:
+                            if st.button("💾 Salvar Alterações (Atualizar este jogo)", key=f"save_j_{j_id}", type="primary", use_container_width=True):
+                                novos_dados = json.loads(json.dumps(dados))
+                                alvo = novos_dados["campeonatos"][camp_sel]
+                                for idx_item, item in enumerate(alvo):
+                                    if item.get("id") == j_id:
+                                        alvo[idx_item] = {
+                                            "id": j_id,
+                                            "data": ed_data.strftime("%Y-%m-%d"),
+                                            "data_br": ed_data.strftime("%d/%m/%Y"),
+                                            "confronto": ed_conf.strip(),
+                                            "horario_pre_jogo": ed_pre.strftime("%H:%M"),
+                                            "horario_jogo": ed_hora.strftime("%H:%M"),
+                                            "endpoint": ed_ep,
+                                            "url_player": ed_url,
+                                            "embed": ed_emb,
+                                            "pagina": ed_pag.strip(),
+                                            "status": ed_status,
+                                        }
+                                        break
+                                alvo.sort(key=lambda x: (x.get("data", ""), x.get("horario_jogo", "")))
+                                aplicar_e_sintonizar(
+                                    novos_dados,
+                                    camp_sel,
+                                    acao=f"Atualizou jogo '{ed_conf.strip()}' em '{camp_sel}'",
+                                    confirmar_ativo=True,
+                                )
+                        with col_b2:
+                            if st.button("🗑️ Excluir", key=f"del_j_{j_id}", use_container_width=True):
+                                novos_dados = json.loads(json.dumps(dados))
+                                novos_dados["campeonatos"][camp_sel] = [
+                                    item for item in novos_dados["campeonatos"][camp_sel] if item.get("id") != j_id
+                                ]
+                                aplicar_e_sintonizar(
+                                    novos_dados,
+                                    camp_sel,
+                                    acao=f"Removeu jogo '{j.get('confronto', '')}' de '{camp_sel}'",
+                                    confirmar_ativo=True,
+                                )
 
 # ==============================================================================
 # ABA 4: HISTÓRICO
