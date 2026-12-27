@@ -1,5 +1,5 @@
 {
-    "atualizado_em": "27/12/2026 14:54:21",
+    "atualizado_em": "27/12/2026 15:01:30",
     "campeonatos": {
         "Copinha SP 2027": [
             {
@@ -146,6 +146,19 @@
                 "embed": "<div\n  class=\"r7-player-wrap\"\n  style=\"position: relative; aspect-ratio: 16/9; width: 100%;\"\n>\n  <div\n    class=\"r7-player-box\"\n    style=\"border-radius: 0.25rem; color: transparent; background: #f4f4f4;\"\n  >\n    <iframe\n      src=\"https://www.r7.com/live/6b2a8377101a54d40e28382d/\"\n      title=\"Player Ao Vivo R7\"\n      style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111;\"\n      allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\"\n      allowfullscreen\n      loading=\"lazy\"\n      referrerpolicy=\"strict-origin-when-cross-origin\"\n    ></iframe>\n  </div>\n</div>",
                 "pagina": "",
                 "status": "Próximo Jogo"
+            },
+            {
+                "id": "6a09c153",
+                "data": "2027-01-10",
+                "data_br": "10/01/2027",
+                "confronto": "São Paulo x Mirassol",
+                "horario_pre_jogo": "20:20",
+                "horario_jogo": "20:30",
+                "endpoint": "Paulistão 2027",
+                "url_player": "https://www.r7.com/live/6b2a8377101a54d40e28382d/",
+                "embed": "<div\n  class=\"r7-player-wrap\"\n  style=\"position: relative; aspect-ratio: 16/9; width: 100%;\"\n>\n  <div\n    class=\"r7-player-box\"\n    style=\"border-radius: 0.25rem; color: transparent; background: #f4f4f4;\"\n  >\n    <iframe\n      src=\"https://www.r7.com/live/6b2a8377101a54d40e28382d/\"\n      title=\"Player Ao Vivo R7\"\n      style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111;\"\n      allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\"\n      allowfullscreen\n      loading=\"lazy\"\n      referrerpolicy=\"strict-origin-when-cross-origin\"\n    ></iframe>\n  </div>\n</div>",
+                "pagina": "",
+                "status": "Próximo Jogo"
             }
         ]
     },
@@ -177,6 +190,10 @@
         "Adiado"
     ],
     "historico": [
+        {
+            "data_hora": "27/12/2026 15:01:30",
+            "acao": "Adicionou jogo 'São Paulo x Mirassol' em 'Paulistão 2027'"
+        },
         {
             "data_hora": "27/12/2026 14:54:21",
             "acao": "Adicionou jogo 'Capivariano x Palmeiras' em 'Paulistão 2027'"
