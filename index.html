@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Central de Transmissões - R7 Esportes</title>
+    <title>Transmissões Campeonatos R7</title>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -28,19 +28,109 @@
             border-radius: 4px; padding: 4px 12px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
         }
         .refresh-btn:hover { background-color: rgba(19, 125, 0, 0.2); }
-        .main-wrapper { max-width: 1280px; margin: 28px auto; padding: 0 20px; display: flex; gap: 28px; }
+
+        .highlights-section {
+            max-width: 1280px;
+            margin: 22px auto 0 auto;
+            padding: 0 20px;
+        }
+        .highlights-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .highlights-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: #4af626;
+            font-weight: 700;
+            margin: 0;
+        }
+        .highlights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 12px;
+        }
+        .highlight-card {
+            background: #141414;
+            border: 1px solid #242424;
+            border-top: 3px solid #137d00;
+            border-radius: 6px;
+            padding: 12px 14px;
+            text-align: left;
+            color: #fff;
+            cursor: pointer;
+            transition: border-color 0.2s, transform 0.15s, background-color 0.2s;
+        }
+        .highlight-card:hover {
+            border-color: #4af626;
+            background: #181c18;
+            transform: translateY(-1px);
+        }
+        .highlight-card.is-selected {
+            border-color: #4af626;
+            background: rgba(19, 125, 0, 0.14);
+        }
+        .highlight-camp {
+            font-size: 0.73rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #9e9e9e;
+            font-weight: 700;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .highlight-match {
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .highlight-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.78rem;
+            color: #4af626;
+            font-weight: 600;
+        }
+        .highlight-status {
+            color: #bdbdbd;
+            font-weight: 500;
+        }
+
+        .main-wrapper { max-width: 1280px; margin: 22px auto 36px auto; padding: 0 20px; display: flex; gap: 28px; }
         .championship-sidebar {
             width: 270px; flex-shrink: 0; background: #141414; border: 1px solid #222;
             border-radius: 8px; padding: 15px; height: fit-content; position: sticky; top: 20px;
         }
         .sidebar-title { font-size: 0.82rem; text-transform: uppercase; color: #888; margin: 0 0 12px 10px; }
         .menu-item {
-            display: block; width: 100%; background: transparent; color: #ccc; border: none;
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            width: 100%; background: transparent; color: #ccc; border: none;
             text-align: left; padding: 11px 14px; font-size: 0.94rem; font-weight: 600;
             border-radius: 6px; cursor: pointer; margin-bottom: 4px; transition: all 0.2s;
         }
         .menu-item:hover { background-color: rgba(19, 125, 0, 0.14); color: #fff; }
         .menu-item.active { background-color: #137d00; color: #fff; }
+        .menu-badge {
+            font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.4px;
+            padding: 2px 6px; border-radius: 4px; background: rgba(74, 246, 38, 0.16);
+            color: #4af626; border: 1px solid rgba(74, 246, 38, 0.35); flex-shrink: 0;
+        }
+        .menu-item.active .menu-badge {
+            background: rgba(0, 0, 0, 0.28); color: #fff; border-color: rgba(255, 255, 255, 0.35);
+        }
         .content-area { flex-grow: 1; min-width: 0; }
         .page-title {
             color: #137d00; font-size: 1.65rem; margin: 0 0 16px 0; text-transform: uppercase;
@@ -114,12 +204,20 @@
 </head>
 <body>
     <header class="header-container">
-        <h1>Central de Transmissões</h1>
+        <h1>Transmissões Campeonatos R7</h1>
         <div class="header-meta">
             <div id="lastUpdate" class="last-update">Carregando dados...</div>
             <button type="button" class="refresh-btn" onclick="carregarDados()">Atualizar agora</button>
         </div>
     </header>
+
+    <section id="highlightsSection" class="highlights-section" style="display:none;">
+        <div class="highlights-header">
+            <h2 class="highlights-title">Próximas partidas por campeonato</h2>
+        </div>
+        <div id="highlightsGrid" class="highlights-grid"></div>
+    </section>
+
     <div class="main-wrapper">
         <aside class="championship-sidebar">
             <div class="sidebar-title">Campeonatos</div>
@@ -138,7 +236,126 @@
     <script>
         let dadosGlobais = { campeonatos: {}, campeonatos_meta: {}, status_list: [] };
         let campeonatoAtivo = null;
+        let campeonatoDestaque = null;
+
         const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+        function chaveDataHoraJogo(jogo) {
+            const dataStr = (jogo.data || '').trim();
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(dataStr)) return null;
+            const horaStr = /^\d{2}:\d{2}$/.test((jogo.horario_jogo || '').trim())
+                ? jogo.horario_jogo.trim()
+                : '23:59';
+            return `${dataStr}T${horaStr}`;
+        }
+
+        function hojeChaveLocal() {
+            const agora = new Date();
+            const y = agora.getFullYear();
+            const m = String(agora.getMonth() + 1).padStart(2, '0');
+            const d = String(agora.getDate()).padStart(2, '0');
+            const hh = String(agora.getHours()).padStart(2, '0');
+            const mm = String(agora.getMinutes()).padStart(2, '0');
+            return `${y}-${m}-${d}T${hh}:${mm}`;
+        }
+
+        function proximoJogoDoCampeonato(jogos) {
+            if (!Array.isArray(jogos) || !jogos.length) return null;
+            const agoraChave = hojeChaveLocal();
+
+            const ordenados = jogos
+                .map(j => ({ jogo: j, chave: chaveDataHoraJogo(j) }))
+                .filter(item => item.chave !== null)
+                .sort((a, b) => a.chave.localeCompare(b.chave));
+
+            if (!ordenados.length) return jogos[0];
+
+            const futuros = ordenados.filter(item => item.chave >= agoraChave);
+            if (futuros.length) return futuros[0].jogo;
+
+            return ordenados[ordenados.length - 1].jogo;
+        }
+
+        function calcularDestaques(chavesVisiveis) {
+            const agoraChave = hojeChaveLocal();
+            const cards = [];
+            let melhorCamp = null;
+            let melhorChave = null;
+            let melhorEhFuturo = false;
+
+            chavesVisiveis.forEach(nome => {
+                const jogos = dadosGlobais.campeonatos[nome] || [];
+                const prox = proximoJogoDoCampeonato(jogos);
+                if (!prox) return;
+
+                const chave = chaveDataHoraJogo(prox);
+                const ehFuturo = chave !== null && chave >= agoraChave;
+
+                cards.push({
+                    campeonato: nome,
+                    jogo: prox,
+                    chave: chave || '9999-99-99T99:99',
+                    ehFuturo,
+                });
+
+                if (chave !== null) {
+                    if (melhorChave === null) {
+                        melhorCamp = nome;
+                        melhorChave = chave;
+                        melhorEhFuturo = ehFuturo;
+                    } else if (ehFuturo && !melhorEhFuturo) {
+                        melhorCamp = nome;
+                        melhorChave = chave;
+                        melhorEhFuturo = true;
+                    } else if (ehFuturo === melhorEhFuturo) {
+                        const cmp = chave.localeCompare(melhorChave);
+                        if (ehFuturo ? cmp < 0 : cmp > 0) {
+                            melhorCamp = nome;
+                            melhorChave = chave;
+                        }
+                    }
+                }
+            });
+
+            cards.sort((a, b) => {
+                if (a.ehFuturo !== b.ehFuturo) return a.ehFuturo ? -1 : 1;
+                return a.chave.localeCompare(b.chave);
+            });
+
+            return { cards, campeonatoMaisRecente: melhorCamp };
+        }
+
+        function renderDestaques(cards) {
+            const section = document.getElementById('highlightsSection');
+            const grid = document.getElementById('highlightsGrid');
+            if (!cards.length) {
+                section.style.display = 'none';
+                grid.innerHTML = '';
+                return;
+            }
+            section.style.display = 'block';
+            grid.innerHTML = cards.map(item => {
+                const j = item.jogo;
+                const dataExib = j.data_br || j.data || '-';
+                const horaExib = j.horario_jogo ? ` às ${j.horario_jogo}` : '';
+                const selClass = item.campeonato === campeonatoAtivo ? ' is-selected' : '';
+                return `
+                    <button type="button" class="highlight-card${selClass}" onclick="selecionarCampeonato('${esc(item.campeonato)}')">
+                        <div class="highlight-camp">${esc(item.campeonato)}</div>
+                        <div class="highlight-match">${esc(j.confronto || 'Confronto a definir')}</div>
+                        <div class="highlight-meta">
+                            <span>${esc(dataExib + horaExib)}</span>
+                            <span class="highlight-status">${esc(j.status || '')}</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selecionarCampeonato(nome) {
+            campeonatoAtivo = nome;
+            renderMenu();
+        }
 
         function popularFiltroStatus() {
             const sel = document.getElementById('filtroStatus');
@@ -166,6 +383,7 @@
                 renderMenu();
             } catch (e) {
                 elStatus.innerText = 'Erro ao carregar dados';
+                document.getElementById('highlightsSection').style.display = 'none';
                 document.getElementById('tituloCampeonato').innerText = 'Erro de leitura';
                 elLista.innerHTML = `<div class="error-box"><strong>Falha ao ler estrutura_transmissoes.json:</strong> ${esc(e.message)}</div>`;
             }
@@ -179,16 +397,27 @@
                 return meta[nome] ? meta[nome].visivel !== false : true;
             });
             if (!chaves.length) {
+                document.getElementById('highlightsSection').style.display = 'none';
                 document.getElementById('tituloCampeonato').innerText = 'Nenhum campeonato';
                 document.getElementById('listaJogos').innerHTML = '<p class="empty-msg">Nenhum campeonato visível no momento.</p>';
                 return;
             }
-            if (!campeonatoAtivo || !chaves.includes(campeonatoAtivo)) campeonatoAtivo = chaves[chaves.length - 1];
+
+            const { cards, campeonatoMaisRecente } = calcularDestaques(chaves);
+            campeonatoDestaque = campeonatoMaisRecente;
+
+            if (!campeonatoAtivo || !chaves.includes(campeonatoAtivo)) {
+                campeonatoAtivo = campeonatoMaisRecente || chaves[chaves.length - 1];
+            }
+
+            renderDestaques(cards);
+
             chaves.forEach(nome => {
                 const btn = document.createElement('button');
                 btn.className = 'menu-item' + (nome === campeonatoAtivo ? ' active' : '');
-                btn.textContent = nome;
-                btn.onclick = () => { campeonatoAtivo = nome; renderMenu(); };
+                const badge = nome === campeonatoDestaque ? '<span class="menu-badge">Próximo</span>' : '';
+                btn.innerHTML = `<span>${esc(nome)}</span>${badge}`;
+                btn.onclick = () => selecionarCampeonato(nome);
                 menu.appendChild(btn);
             });
             renderJogos();
