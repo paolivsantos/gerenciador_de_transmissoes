@@ -1,5 +1,5 @@
 {
-    "atualizado_em": "27/12/2026 15:02:49",
+    "atualizado_em": "27/12/2026 15:03:35",
     "campeonatos": {
         "Copinha SP 2027": [
             {
@@ -211,6 +211,19 @@
                 "embed": "<div\n  class=\"r7-player-wrap\"\n  style=\"position: relative; aspect-ratio: 16/9; width: 100%;\"\n>\n  <div\n    class=\"r7-player-box\"\n    style=\"border-radius: 0.25rem; color: transparent; background: #f4f4f4;\"\n  >\n    <iframe\n      src=\"https://www.r7.com/live/6b2a8377101a54d40e28382d/\"\n      title=\"Player Ao Vivo R7\"\n      style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111;\"\n      allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\"\n      allowfullscreen\n      loading=\"lazy\"\n      referrerpolicy=\"strict-origin-when-cross-origin\"\n    ></iframe>\n  </div>\n</div>",
                 "pagina": "",
                 "status": "Próximo Jogo"
+            },
+            {
+                "id": "cc5505bf",
+                "data": "2027-01-20",
+                "data_br": "20/01/2027",
+                "confronto": "Santos x São Paulo",
+                "horario_pre_jogo": "19:35",
+                "horario_jogo": "19:45",
+                "endpoint": "Paulistão 2027",
+                "url_player": "https://www.r7.com/live/6b2a8377101a54d40e28382d/",
+                "embed": "<div\n  class=\"r7-player-wrap\"\n  style=\"position: relative; aspect-ratio: 16/9; width: 100%;\"\n>\n  <div\n    class=\"r7-player-box\"\n    style=\"border-radius: 0.25rem; color: transparent; background: #f4f4f4;\"\n  >\n    <iframe\n      src=\"https://www.r7.com/live/6b2a8377101a54d40e28382d/\"\n      title=\"Player Ao Vivo R7\"\n      style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111;\"\n      allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\"\n      allowfullscreen\n      loading=\"lazy\"\n      referrerpolicy=\"strict-origin-when-cross-origin\"\n    ></iframe>\n  </div>\n</div>",
+                "pagina": "",
+                "status": "Próximo Jogo"
             }
         ]
     },
@@ -242,6 +255,10 @@
         "Adiado"
     ],
     "historico": [
+        {
+            "data_hora": "27/12/2026 15:03:35",
+            "acao": "Adicionou jogo 'Santos x São Paulo' em 'Paulistão 2027'"
+        },
         {
             "data_hora": "27/12/2026 15:02:49",
             "acao": "Adicionou jogo 'São Paulo x Corinthians' em 'Paulistão 2027'"
