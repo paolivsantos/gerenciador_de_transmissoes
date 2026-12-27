@@ -1,5 +1,5 @@
 {
-    "atualizado_em": "27/12/2026 14:10:49",
+    "atualizado_em": "27/12/2026 14:16:28",
     "campeonatos": {
         "Copa SP de Futebol Júnior 2027": [
             {
@@ -36,11 +36,14 @@
     },
     "status_list": [
         "Próximo Jogo",
-        "Pré-Jogo",
         "Partida Realizada",
         "Adiado"
     ],
     "historico": [
+        {
+            "data_hora": "27/12/2026 14:16:28",
+            "acao": "Removeu status 'Pré-Jogo'"
+        },
         {
             "data_hora": "27/12/2026 14:10:49",
             "acao": "Removeu status 'Ao Vivo'"
