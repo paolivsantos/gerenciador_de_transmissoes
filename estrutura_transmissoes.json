@@ -1,5 +1,5 @@
 {
-    "atualizado_em": "27/12/2026 14:42:49",
+    "atualizado_em": "27/12/2026 14:43:13",
     "campeonatos": {
         "Copinha SP 2027": [
             {
@@ -92,6 +92,19 @@
                 "embed": "<div\n  class=\"r7-player-wrap\"\n  style=\"position: relative; aspect-ratio: 16/9; width: 100%;\">\n  <div\n    class=\"r7-player-box\"\n    style=\"border-radius: 0.25rem; color: transparent; background: #f4f4f4;\">\n    <iframe\n      src=\"https://www.r7.com/live/6b2a8484101a54d40e28382e/\"\n      title=\"Player Ao Vivo R7\"\n      style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111;\"\n      allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\"\n      allowfullscreen\n      loading=\"lazy\"\n      referrerpolicy=\"strict-origin-when-cross-origin\"\n    ></iframe>\n  </div>\n</div>",
                 "pagina": "",
                 "status": "Próximo Jogo"
+            },
+            {
+                "id": "0aa25a9a",
+                "data": "2027-01-09",
+                "data_br": "09/01/2027",
+                "confronto": "Comercial-SP x Botafogo",
+                "horario_pre_jogo": "09:50",
+                "horario_jogo": "10:00",
+                "endpoint": "Copa SP 2",
+                "url_player": "https://www.r7.com/live/6b2a863d101a54d40e28382f/",
+                "embed": "<div\n  class=\"r7-player-wrap\"\n  style=\"position: relative; aspect-ratio: 16/9; width: 100%;\"\n>\n  <div\n    class=\"r7-player-box\"\n    style=\"border-radius: 0.25rem; color: transparent; background: #f4f4f4;\"\n  >\n    <iframe\n      src=\"https://www.r7.com/live/6b2a863d101a54d40e28382f/\"\n      title=\"Player Ao Vivo R7\"\n      style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111;\"\n      allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\"\n      allowfullscreen\n      loading=\"lazy\"\n      referrerpolicy=\"strict-origin-when-cross-origin\"\n    ></iframe>\n  </div>\n</div>",
+                "pagina": "",
+                "status": "Próximo Jogo"
             }
         ],
         "Paulistão 2027": []
@@ -124,6 +137,10 @@
         "Adiado"
     ],
     "historico": [
+        {
+            "data_hora": "27/12/2026 14:43:13",
+            "acao": "Adicionou jogo 'Comercial-SP x Botafogo' em 'Copinha SP 2027'"
+        },
         {
             "data_hora": "27/12/2026 14:42:49",
             "acao": "Adicionou jogo 'Real Soccer-SP x Corinthians' em 'Copinha SP 2027'"
