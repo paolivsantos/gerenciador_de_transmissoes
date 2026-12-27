@@ -1,7 +1,7 @@
 {
-    "atualizado_em": "27/12/2026 14:23:03",
+    "atualizado_em": "27/12/2026 14:23:57",
     "campeonatos": {
-        "Copa SP de Futebol Júnior 2027": [
+        "Copinha SP 2027": [
             {
                 "id": "ddda5c8a",
                 "data": "2027-01-03",
@@ -33,7 +33,7 @@
         ]
     },
     "campeonatos_meta": {
-        "Copa SP de Futebol Júnior 2027": {
+        "Copinha SP 2027": {
             "visivel": true
         }
     },
@@ -53,6 +53,10 @@
         "Adiado"
     ],
     "historico": [
+        {
+            "data_hora": "27/12/2026 14:23:57",
+            "acao": "Renomeou campeonato 'Copa SP de Futebol Júnior 2027' para 'Copinha SP 2027'"
+        },
         {
             "data_hora": "27/12/2026 14:23:03",
             "acao": "Atualizou jogo 'Vasco x Camaçariense-BA' em 'Copa SP de Futebol Júnior 2027'"
