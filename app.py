@@ -1,9 +1,10 @@
 import base64
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta, timezone
 import json
 import urllib.error
 import urllib.request
 import uuid
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import streamlit as st
 
 # Configuração da página
@@ -21,6 +22,13 @@ JSON_FILE_PATH = "estrutura_transmissoes.json"
 HISTORICO_DIR_PATH = "historico"
 
 DEFAULT_STATUS_LIST = ["Próximo Jogo", "Partida Realizada"]
+
+
+def agora_br():
+    try:
+        return datetime.now(ZoneInfo("America/Sao_Paulo"))
+    except ZoneInfoNotFoundError:
+        return datetime.now(timezone(timedelta(hours=-3)))
 
 
 def _github_headers():
@@ -158,7 +166,7 @@ def salvar_no_github(dados_dict, acao_historico="Atualização"):
 
     # Snapshot em historico/ (isolado)
     try:
-        stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        stamp = agora_br().strftime("%Y-%m-%d_%H-%M-%S")
         caminho_snap = f"{HISTORICO_DIR_PATH}/transmissoes_{stamp}.json"
         snapshot = {
             "registrado_em": dados_dict.get("atualizado_em", ""),
@@ -195,7 +203,7 @@ if "campeonato_confirmado" not in st.session_state:
 
 
 def aplicar_e_sintonizar(novos_dados, ultimo_ativo=None, acao="Atualização", confirmar_ativo=False):
-    agora_str = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
+    agora_str = agora_br().strftime("%d/%m/%Y %H:%M:%S")
     novos_dados = normalizar_estrutura(novos_dados)
     novos_dados["atualizado_em"] = agora_str
     novos_dados["historico"].insert(0, {"data_hora": agora_str, "acao": acao})
