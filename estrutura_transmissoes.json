@@ -1,5 +1,5 @@
 {
-    "atualizado_em": "27/12/2026 15:04:32",
+    "atualizado_em": "27/12/2026 15:25:03",
     "campeonatos": {
         "Copinha SP 2027": [
             {
@@ -25,7 +25,7 @@
                 "endpoint": "Copa SP 2",
                 "url_player": "https://www.r7.com/live/6b2a863d101a54d40e28382f/",
                 "embed": "<div\n  class=\"r7-player-wrap\"\n  style=\"position: relative; aspect-ratio: 16/9; width: 100%;\"\n>\n  <div\n    class=\"r7-player-box\"\n    style=\"border-radius: 0.25rem; color: transparent; background: #f4f4f4;\"\n  >\n    <iframe\n      src=\"https://www.r7.com/live/6b2a863d101a54d40e28382f/\"\n      title=\"Player Ao Vivo R7\"\n      style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111;\"\n      allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\"\n      allowfullscreen\n      loading=\"lazy\"\n      referrerpolicy=\"strict-origin-when-cross-origin\"\n    ></iframe>\n  </div>\n</div>",
-                "pagina": "",
+                "pagina": "https://esportes.r7.com/futebol/copa-sao-paulo/lance-a-lance/vasco-da-gama-x-camacariense-03012027/",
                 "status": "Próximo Jogo"
             },
             {
@@ -294,6 +294,10 @@
         "Adiado"
     ],
     "historico": [
+        {
+            "data_hora": "27/12/2026 15:25:03",
+            "acao": "Atualizou jogo 'Vasco x Camaçariense-BA' em 'Copinha SP 2027'"
+        },
         {
             "data_hora": "27/12/2026 15:04:32",
             "acao": "Adicionou jogo 'Corinthians x Santos' em 'Paulistão 2027'"
